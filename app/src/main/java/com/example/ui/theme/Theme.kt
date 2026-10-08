@@ -1,12 +1,13 @@
 package com.example.ui.theme
 
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 
 private val DarkColorScheme =
   darkColorScheme(
@@ -20,7 +21,7 @@ private val DarkColorScheme =
     onSecondaryContainer = BankIceBlue,
     tertiary = BankSuccessGreen,
     background = Color(0xFF0A1120),
-    surface = Color(0xFF0F172A),
+    surface = Color(0xFF111B2D),
     onBackground = Color.White,
     onSurface = Color.White,
     surfaceVariant = Color(0xFF1E293B),
@@ -31,7 +32,7 @@ private val DarkColorScheme =
 
 private val LightColorScheme =
   lightColorScheme(
-    primary = BankNavyDark,
+    primary = BankBlueAccent,
     onPrimary = Color.White,
     primaryContainer = BankNavyPrimary,
     onPrimaryContainer = Color.White,
@@ -53,8 +54,23 @@ private val LightColorScheme =
   )
 
 @Composable
+fun bankPremiumBackgroundBrush(): Brush {
+  val base = MaterialTheme.colorScheme.background
+  return Brush.linearGradient(
+    listOf(
+      base,
+      BankIceBlue.copy(alpha = 0.32f).compositeOver(base),
+      BankTeal.copy(alpha = 0.08f).compositeOver(base),
+      BankPurple.copy(alpha = 0.07f).compositeOver(base),
+      BankMagenta.copy(alpha = 0.06f).compositeOver(base),
+      base
+    )
+  )
+}
+
+@Composable
 fun MyApplicationTheme(
-  darkTheme: Boolean = isSystemInDarkTheme(),
+  darkTheme: Boolean = false,
   // Dynamic color disabled to prevent system wallpaper from creating low-contrast black-on-blue artifacts
   dynamicColor: Boolean = false,
   content: @Composable () -> Unit,

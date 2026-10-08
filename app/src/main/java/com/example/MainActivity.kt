@@ -1,7 +1,11 @@
 package com.example
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import androidx.fragment.app.FragmentActivity
+import androidx.core.view.WindowCompat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,9 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.example.ui.components.BankBottomNavigationBar
@@ -44,29 +51,93 @@ import com.example.viewmodel.BankViewModel
 import com.example.viewmodel.BottomTab
 import com.example.viewmodel.Screen
 
+@OptIn(ExperimentalComposeUiApi::class)
 class MainActivity : FragmentActivity() {
   private val viewModel: BankViewModel by viewModels()
+  private val inactivityHandler = Handler(Looper.getMainLooper())
+  private var lastUserInteractionAt = SystemClock.elapsedRealtime()
+  private var isDarkTheme by mutableStateOf(false)
+
+  private val inactivityCheck = object : Runnable {
+    override fun run() {
+      val testControls = viewModel.testControls.value
+      val timeoutMs = testControls.idleLogoutTimeoutSeconds * 1_000L
+      val elapsed = SystemClock.elapsedRealtime() - lastUserInteractionAt
+      if (
+        testControls.simulateIdleLogout &&
+        viewModel.currentScreen.value != Screen.Login &&
+        elapsed >= timeoutMs
+      ) {
+        viewModel.performLogout()
+      }
+      inactivityHandler.postDelayed(this, SESSION_CHECK_INTERVAL_MS)
+    }
+  }
 
   @OptIn(ExperimentalComposeUiApi::class)
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    isDarkTheme = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+      .getBoolean(DARK_THEME_PREFERENCE, false)
     setContent {
-      MyApplicationTheme {
+      MyApplicationTheme(darkTheme = isDarkTheme) {
+        SideEffect {
+          WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isDarkTheme
+            isAppearanceLightNavigationBars = !isDarkTheme
+          }
+        }
         Box(
           modifier = Modifier
             .fillMaxSize()
             .semantics { testTagsAsResourceId = true }
         ) {
-          MainAppContent(viewModel = viewModel)
+          MainAppContent(
+            viewModel = viewModel,
+            isDarkTheme = isDarkTheme,
+            onDarkThemeChange = { enabled ->
+              isDarkTheme = enabled
+              getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+                .edit()
+                .putBoolean(DARK_THEME_PREFERENCE, enabled)
+                .apply()
+            }
+          )
         }
       }
     }
   }
+
+  override fun onStart() {
+    super.onStart()
+    inactivityHandler.removeCallbacks(inactivityCheck)
+    inactivityHandler.post(inactivityCheck)
+  }
+
+  override fun onStop() {
+    inactivityHandler.removeCallbacks(inactivityCheck)
+    super.onStop()
+  }
+
+  override fun onUserInteraction() {
+    super.onUserInteraction()
+    lastUserInteractionAt = SystemClock.elapsedRealtime()
+  }
+
+  companion object {
+    private const val SESSION_CHECK_INTERVAL_MS = 1_000L
+    private const val PREFERENCES_NAME = "tgbank_preferences"
+    private const val DARK_THEME_PREFERENCE = "dark_theme_enabled"
+  }
 }
 
 @Composable
-fun MainAppContent(viewModel: BankViewModel) {
+fun MainAppContent(
+  viewModel: BankViewModel,
+  isDarkTheme: Boolean = false,
+  onDarkThemeChange: (Boolean) -> Unit = {}
+) {
   val currentScreen by viewModel.currentScreen.collectAsState()
   val selectedTab by viewModel.selectedTab.collectAsState()
   val notifications by viewModel.notifications.collectAsState()
@@ -129,7 +200,11 @@ fun MainAppContent(viewModel: BankViewModel) {
             BottomTab.PAYMENTS -> UpiScreen(viewModel = viewModel)
             BottomTab.TRANSACTIONS -> TransactionsScreen(viewModel = viewModel)
             BottomTab.CREDIT -> CreditScreen(viewModel = viewModel)
-            BottomTab.PROFILE -> ProfileScreen(viewModel = viewModel)
+            BottomTab.PROFILE -> ProfileScreen(
+              viewModel = viewModel,
+              isDarkTheme = isDarkTheme,
+              onDarkThemeChange = onDarkThemeChange
+            )
           }
         }
       }

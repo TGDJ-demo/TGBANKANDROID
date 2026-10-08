@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -81,7 +83,7 @@ import androidx.fragment.app.FragmentActivity
 import com.example.ui.utils.canAuthenticateBiometric
 import com.example.ui.utils.showBiometricPrompt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SendMoneyScreen(
   viewModel: BankViewModel
@@ -139,7 +141,12 @@ fun SendMoneyScreen(
     modifier = Modifier
       .fillMaxSize()
       .background(
-        Brush.verticalGradient(listOf(Color(0xFFF0F4FF), Color(0xFFF8FAFC)))
+        Brush.verticalGradient(
+          listOf(
+            androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
+            androidx.compose.material3.MaterialTheme.colorScheme.background
+          )
+        )
       )
       .verticalScroll(rememberScrollState())
       .padding(16.dp),
@@ -189,11 +196,13 @@ fun SendMoneyScreen(
             // Beneficiaries horizontal chips
             Text("Saved Beneficiaries", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = BankTextSecondary)
             Spacer(modifier = Modifier.height(8.dp))
-            Row(
+            FlowRow(
               modifier = Modifier
                 .fillMaxWidth()
                 .testTag("beneficiary_list_row"),
-              horizontalArrangement = Arrangement.spacedBy(8.dp)
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(4.dp),
+              maxItemsInEachRow = 2
             ) {
               beneficiaries.take(4).forEach { b ->
                 FilterChip(
@@ -283,7 +292,12 @@ fun SendMoneyScreen(
               modifier = Modifier.fillMaxWidth().testTag("send_amount_input")
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(4.dp),
+              maxItemsInEachRow = 4
+            ) {
               listOf(100.0, 500.0, 1000.0, 5000.0).forEach { amt ->
                 FilterChip(
                   selected = amount == amt.toInt().toString(),
@@ -339,7 +353,7 @@ fun SendMoneyScreen(
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
               onClick = { viewModel.navigateBack() },
-              modifier = Modifier.fillMaxWidth().height(44.dp).testTag("send_cancel_button"),
+              modifier = Modifier.fillMaxWidth().height(48.dp).testTag("send_cancel_button"),
               shape = RoundedCornerShape(12.dp)
             ) {
               Text("Cancel")
@@ -470,7 +484,12 @@ fun SendMoneyScreen(
                 .background(Color(0xFFDCFCE7)),
               contentAlignment = Alignment.Center
             ) {
-              Icon(Icons.Default.CheckCircle, contentDescription = null, tint = BankSuccessGreen, modifier = Modifier.size(42.dp))
+              Icon(
+                Icons.Default.CheckCircle,
+                contentDescription = "Transfer successful",
+                tint = BankSuccessGreen,
+                modifier = Modifier.size(42.dp).testTag("send_success_checkmark")
+              )
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text("Transfer Successful!", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = BankNavyDark, modifier = Modifier.testTag("send_success_title"))
@@ -483,7 +502,19 @@ fun SendMoneyScreen(
                 modifier = Modifier.testTag("send_success_amount")
               )
               Spacer(modifier = Modifier.height(4.dp))
-              Text("Ref: ${tx.id} • ${tx.rail}", fontSize = 12.sp, color = BankTextSecondary, modifier = Modifier.testTag("send_success_ref"))
+              Text(
+                "Reference: ${tx.referenceId.ifBlank { tx.id }}",
+                fontSize = 12.sp,
+                color = BankTextSecondary,
+                modifier = Modifier.testTag("send_success_reference_number")
+              )
+              Spacer(modifier = Modifier.height(4.dp))
+              Text(
+                "Transaction: ${tx.id} • ${tx.rail}",
+                fontSize = 12.sp,
+                color = BankTextSecondary,
+                modifier = Modifier.testTag("send_success_transaction_id")
+              )
             }
             Spacer(modifier = Modifier.height(20.dp))
             Button(

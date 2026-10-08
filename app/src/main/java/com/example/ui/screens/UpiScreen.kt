@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,6 +58,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -67,9 +70,14 @@ import com.example.ui.components.PaymentSecurityAuthDialog
 import com.example.ui.components.TransactionRowItem
 import com.example.ui.theme.BankBlueAccent
 import com.example.ui.theme.BankErrorRed
+import com.example.ui.theme.BankIceBlue
+import com.example.ui.theme.BankIndigo
+import com.example.ui.theme.BankMagenta
 import com.example.ui.theme.BankNavyDark
 import com.example.ui.theme.BankNavyPrimary
+import com.example.ui.theme.BankPurple
 import com.example.ui.theme.BankSuccessGreen
+import com.example.ui.theme.BankTeal
 import com.example.ui.theme.BankTextPrimary
 import com.example.ui.theme.BankTextSecondary
 import com.example.viewmodel.BankViewModel
@@ -90,6 +98,7 @@ import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun UpiScreen(
   viewModel: BankViewModel
@@ -101,6 +110,7 @@ fun UpiScreen(
   val error by viewModel.upiError.collectAsState()
   val successTx by viewModel.upiSuccessTx.collectAsState()
   val transactions by viewModel.transactions.collectAsState()
+  val lastApiResponse by viewModel.lastApiResponse.collectAsState()
   val testControls by viewModel.testControls.collectAsState()
   val authMethod by viewModel.paymentAuthMethod.collectAsState()
   val authPassed by viewModel.authPassed.collectAsState()
@@ -117,7 +127,7 @@ fun UpiScreen(
         viewModel.updateUpiAmount(String.format(Locale.US, "%.2f", amt))
         pendingMerchant = merchant
         showInAppScanner = false
-        showSecurityAuthDialog = true
+        viewModel.setUpiTab(0)
       },
       onClose = { showInAppScanner = false }
     )
@@ -142,7 +152,7 @@ fun UpiScreen(
     Column(
       modifier = Modifier
         .fillMaxSize()
-        .background(Color(0xFFF8FAFC))
+        .background(com.example.ui.theme.bankPremiumBackgroundBrush())
         .verticalScroll(rememberScrollState())
         .padding(20.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
@@ -153,7 +163,7 @@ fun UpiScreen(
           .fillMaxWidth()
           .testTag("upi_success_card"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
       ) {
         Column(
@@ -169,9 +179,9 @@ fun UpiScreen(
           ) {
             Icon(
               imageVector = Icons.Default.CheckCircle,
-              contentDescription = null,
+              contentDescription = "Payment successful",
               tint = BankSuccessGreen,
-              modifier = Modifier.size(36.dp)
+              modifier = Modifier.size(36.dp).testTag("upi_success_checkmark")
             )
           }
 
@@ -190,6 +200,15 @@ fun UpiScreen(
             fontSize = 12.sp,
             color = BankTextSecondary
           )
+          if (lastApiResponse != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+              text = lastApiResponse.orEmpty(),
+              color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+              fontSize = 11.sp,
+              modifier = Modifier.testTag("upi_mock_api_response")
+            )
+          }
 
           Spacer(modifier = Modifier.height(20.dp))
 
@@ -206,6 +225,12 @@ fun UpiScreen(
               UpiDetailRow("UPI ID", if (upiId.isNotBlank()) upiId else "merchant@tg", "upi_success_vpa")
               HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = Color(0xFFE2E8F0))
               UpiDetailRow("Date / Time", tx.timestamp, "upi_success_timestamp")
+              HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = Color(0xFFE2E8F0))
+              UpiDetailRow(
+                "Reference Number",
+                tx.referenceId.ifBlank { tx.id },
+                "upi_success_reference_number"
+              )
               HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = Color(0xFFE2E8F0))
               UpiDetailRow("Transaction ID", tx.id, "upi_success_tx_id")
               HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = Color(0xFFE2E8F0))
@@ -256,14 +281,34 @@ fun UpiScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(
+        Brush.linearGradient(
+          listOf(
+            androidx.compose.material3.MaterialTheme.colorScheme.background,
+            BankIceBlue.copy(alpha = 0.48f),
+            BankTeal.copy(alpha = 0.08f),
+            BankMagenta.copy(alpha = 0.06f)
+          )
+        )
+      )
   ) {
     // Header
     Surface(
-      color = Color.White,
+      color = androidx.compose.material3.MaterialTheme.colorScheme.surface,
       shadowElevation = 1.dp
     ) {
       Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(4.dp)
+            .background(
+              Brush.horizontalGradient(
+                listOf(BankBlueAccent, BankTeal, BankIndigo, BankPurple, BankMagenta)
+              )
+            )
+        )
+        Spacer(modifier = Modifier.height(10.dp))
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -285,6 +330,7 @@ fun UpiScreen(
                 text = "UPI Payments",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Serif,
                 color = BankNavyDark
               )
               Text(
@@ -303,7 +349,7 @@ fun UpiScreen(
         ScrollableTabRow(
           selectedTabIndex = upiTab,
           edgePadding = 0.dp,
-          containerColor = Color.White,
+          containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
           contentColor = BankNavyPrimary,
           modifier = Modifier.fillMaxWidth()
         ) {
@@ -351,14 +397,27 @@ fun UpiScreen(
                 .fillMaxWidth()
                 .testTag("upi_pay_id_card"),
               shape = RoundedCornerShape(16.dp),
-              colors = CardDefaults.cardColors(containerColor = Color.White),
+              colors = CardDefaults.cardColors(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface),
               elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
-              Column(modifier = Modifier.padding(20.dp)) {
+              Column(modifier = Modifier.padding(18.dp)) {
+                Box(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .background(
+                      Brush.horizontalGradient(
+                        listOf(BankBlueAccent, BankTeal, BankIndigo, BankPurple, BankMagenta)
+                      ),
+                      shape = RoundedCornerShape(4.dp)
+                    )
+                )
+                Spacer(modifier = Modifier.height(14.dp))
                 Text(
                   text = "Pay to Virtual Payment Address (UPI ID)",
                   fontSize = 15.sp,
                   fontWeight = FontWeight.Bold,
+                  fontFamily = FontFamily.Serif,
                   color = BankNavyDark
                 )
 
@@ -390,9 +449,11 @@ fun UpiScreen(
                   fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Row(
+                FlowRow(
                   modifier = Modifier.fillMaxWidth(),
-                  horizontalArrangement = Arrangement.spacedBy(8.dp)
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
+                  verticalArrangement = Arrangement.spacedBy(4.dp),
+                  maxItemsInEachRow = 2
                 ) {
                   listOf("sanjay@tg", "merchant@tg", "demo@tg").forEach { chipId ->
                     FilterChip(
@@ -455,24 +516,31 @@ fun UpiScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Button(
-                  onClick = {
-                    val amt = amount.toDoubleOrNull()
-                    if (amt == null || amt <= 0.0) {
+                val amountIsValid = amount.toDoubleOrNull()?.let { it > 0.0 } == true
+                com.example.ui.components.SlideToPay(
+                  label = "Slide to pay UPI",
+                  enabled = upiId.isNotBlank() && amountIsValid && !showSecurityAuthDialog,
+                  testTag = "upi_payment_confirmation",
+                  modifier = Modifier.testTag("upi_payment_confirmation_control"),
+                  onCompleted = {
+                    if (upiId.isBlank()) {
+                      Toast.makeText(ctx, "Please enter a UPI ID", Toast.LENGTH_SHORT).show()
+                    } else if (!amountIsValid) {
                       Toast.makeText(ctx, "Please enter a valid amount", Toast.LENGTH_SHORT).show()
-                      return@Button
+                    } else {
+                      pendingMerchant = null
+                      showSecurityAuthDialog = true
                     }
-                    pendingMerchant = null
-                    showSecurityAuthDialog = true
-                  },
-                  modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .testTag("upi_pay_button"),
-                  shape = RoundedCornerShape(12.dp),
-                  colors = ButtonDefaults.buttonColors(containerColor = BankNavyPrimary)
-                ) {
-                  Text("Authorize & Pay via UPI", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                  }
+                )
+                if (lastApiResponse != null) {
+                  Spacer(modifier = Modifier.height(10.dp))
+                  Text(
+                    text = lastApiResponse.orEmpty(),
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    modifier = Modifier.testTag("upi_mock_api_response")
+                  )
                 }
               }
             }
@@ -493,7 +561,7 @@ fun UpiScreen(
                 .fillMaxWidth()
                 .testTag("upi_scanner_card"),
               shape = RoundedCornerShape(16.dp),
-              colors = CardDefaults.cardColors(containerColor = Color.White),
+              colors = CardDefaults.cardColors(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface),
               elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
             ) {
               Column(
@@ -501,13 +569,13 @@ fun UpiScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
               ) {
                 Text(
-                  text = "Simulated QR Code Scanner",
+                  text = "Live Camera QR Scanner",
                   fontSize = 16.sp,
                   fontWeight = FontWeight.Bold,
                   color = BankNavyDark
                 )
                 Text(
-                  text = "No camera required for automated mobile testing.",
+                  text = "Use your device camera to scan a payment QR code.",
                   fontSize = 12.sp,
                   color = BankTextSecondary
                 )
@@ -564,7 +632,7 @@ fun UpiScreen(
                   modifier = Modifier.fillMaxWidth()
                 ) {
                   Text(
-                    text = "Clicking 'Use Demo QR' loads merchant: TG Demo Store with amount: $125.00 and confirms payment instantly.",
+                    text = "Scanning a QR loads the merchant and amount for review. Slide to pay, then complete payment authentication.",
                     fontSize = 11.sp,
                     color = BankNavyDark,
                     modifier = Modifier.padding(12.dp)
@@ -607,11 +675,11 @@ fun UpiScreen(
                     viewModel.useDemoUpiId(id)
                     viewModel.updateUpiAmount("50.00")
                     pendingMerchant = name
-                    showSecurityAuthDialog = true
+                    viewModel.setUpiTab(0)
                   }
                   .testTag("upi_contact_${name.replace(" ", "_")}"),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                colors = CardDefaults.cardColors(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface)
               ) {
                 Row(
                   modifier = Modifier.padding(14.dp),

@@ -117,7 +117,7 @@ fun CreditScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
       .verticalScroll(rememberScrollState())
       .padding(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally
@@ -133,12 +133,12 @@ fun CreditScreen(
           text = "Credit & Loans",
           fontSize = 20.sp,
           fontWeight = FontWeight.Bold,
-          color = BankNavyDark
+          color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
         )
         Text(
           text = "Local simulation • No credit bureau connection",
           fontSize = 11.sp,
-          color = BankTextSecondary
+          color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
         )
       }
       DemoBadge()
@@ -362,7 +362,7 @@ fun CreditScreen(
           modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFFF8FAFC))
+            .background(com.example.ui.theme.bankPremiumBackgroundBrush())
             .padding(12.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically
@@ -401,7 +401,7 @@ fun CreditScreen(
           modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFFF8FAFC))
+            .background(com.example.ui.theme.bankPremiumBackgroundBrush())
             .padding(12.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically
@@ -463,7 +463,7 @@ fun CreditApplicationScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
       .verticalScroll(rememberScrollState())
       .padding(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally

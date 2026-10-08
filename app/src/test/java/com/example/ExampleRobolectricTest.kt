@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.model.TransactionType
 import com.example.viewmodel.BankViewModel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,7 +41,7 @@ class ExampleRobolectricTest {
   fun `read string from context`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val appName = context.getString(R.string.app_name)
-    assertEquals("TG Bank", appName)
+    assertEquals("TGBank", appName)
   }
 
   @Test
@@ -50,6 +51,7 @@ class ExampleRobolectricTest {
     assertEquals("Sanjay G", profile.name)
     assertEquals(24588338510.70, profile.balance, 0.01)
     assertEquals("Verified", profile.kycStatus)
+    assertFalse(viewModel.testControls.value.chaosModeEnabled)
   }
 
   @Test

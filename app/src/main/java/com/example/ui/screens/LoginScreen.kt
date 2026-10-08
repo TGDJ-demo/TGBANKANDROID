@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -60,9 +61,13 @@ import com.example.ui.components.DemoBadge
 import com.example.ui.components.TGLogo
 import com.example.ui.theme.BankBlueAccent
 import com.example.ui.theme.BankErrorRed
+import com.example.ui.theme.BankIndigo
+import com.example.ui.theme.BankMagenta
 import com.example.ui.theme.BankNavyDark
 import com.example.ui.theme.BankNavyLight
 import com.example.ui.theme.BankNavyPrimary
+import com.example.ui.theme.BankPurple
+import com.example.ui.theme.BankTeal
 import com.example.ui.theme.BankTextPrimary
 import com.example.ui.theme.BankTextSecondary
 import androidx.compose.ui.platform.LocalContext
@@ -87,7 +92,7 @@ fun LoginScreen(
   Box(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
       .imePadding()
   ) {
     Column(
@@ -108,19 +113,20 @@ fun LoginScreen(
         text = "TG Bank",
         fontSize = 28.sp,
         fontWeight = FontWeight.Black,
-        color = BankNavyDark,
+        fontFamily = FontFamily.Serif,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         letterSpacing = (-0.5).sp
       )
 
       Text(
         text = "TestGrid Banking Simulation App",
         fontSize = 13.sp,
-        color = BankTextSecondary,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
         fontWeight = FontWeight.Medium
       )
 
       Spacer(modifier = Modifier.height(8.dp))
-      DemoBadge()
+      DemoBadge(compact = false)
 
       Spacer(modifier = Modifier.height(32.dp))
 
@@ -130,18 +136,31 @@ fun LoginScreen(
           .fillMaxWidth()
           .testTag("login_card"),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
       ) {
         Column(
           modifier = Modifier.padding(24.dp),
           horizontalAlignment = Alignment.CenterHorizontally
         ) {
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(4.dp)
+              .background(
+                Brush.horizontalGradient(
+                  listOf(BankBlueAccent, BankTeal, BankIndigo, BankPurple, BankMagenta)
+                ),
+                shape = RoundedCornerShape(4.dp)
+              )
+          )
+          Spacer(modifier = Modifier.height(16.dp))
           Text(
             text = "Sign In to Your Account",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = BankTextPrimary
+            fontFamily = FontFamily.Serif,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
           )
 
           Spacer(modifier = Modifier.height(20.dp))
@@ -151,7 +170,6 @@ fun LoginScreen(
             value = username,
             onValueChange = { viewModel.updateLoginUsername(it) },
             label = { Text("Username") },
-            placeholder = { Text("Sanjay G") },
             leadingIcon = {
               Icon(Icons.Default.Person, contentDescription = "Username", tint = BankNavyPrimary)
             },
@@ -163,7 +181,7 @@ fun LoginScreen(
             modifier = Modifier
               .fillMaxWidth()
               .testTag("login_username_input"),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(16.dp)
           )
 
           Spacer(modifier = Modifier.height(16.dp))
@@ -173,7 +191,6 @@ fun LoginScreen(
             value = pin,
             onValueChange = { viewModel.updateLoginPin(it) },
             label = { Text("Password / PIN") },
-            placeholder = { Text("1234") },
             leadingIcon = {
               Icon(Icons.Default.Lock, contentDescription = "PIN", tint = BankNavyPrimary)
             },
@@ -200,7 +217,7 @@ fun LoginScreen(
             modifier = Modifier
               .fillMaxWidth()
               .testTag("login_pin_input"),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(16.dp)
           )
 
           if (loginError != null) {
@@ -242,7 +259,7 @@ fun LoginScreen(
           OutlinedButton(
             onClick = {
               if (viewModel.testControls.value.mockBiometricSuccess) {
-                viewModel.performLogin()
+                viewModel.performBiometricLogin()
               } else {
                 val activity = (ctx as? FragmentActivity)
                 if (activity != null && canAuthenticateBiometric(ctx)) {
@@ -250,18 +267,18 @@ fun LoginScreen(
                     activity = activity,
                     title = "Login to TG Bank",
                     subtitle = "Use fingerprint or Face ID",
-                    onSuccess = { viewModel.performLogin() },
+                    onSuccess = { viewModel.performBiometricLogin() },
                     onError = { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
                   )
                 } else {
                   Toast.makeText(ctx, "Biometric sensor simulated - logging in", Toast.LENGTH_SHORT).show()
-                  viewModel.performLogin()
+                  viewModel.performBiometricLogin()
                 }
               }
             },
             modifier = Modifier
               .fillMaxWidth()
-              .height(46.dp)
+              .height(48.dp)
               .testTag("login_biometric_button"),
             shape = RoundedCornerShape(12.dp)
           ) {
@@ -277,7 +294,7 @@ fun LoginScreen(
             onClick = { viewModel.useDemoCredentials() },
             modifier = Modifier
               .fillMaxWidth()
-              .height(44.dp)
+              .height(48.dp)
               .testTag("login_quick_fill_button"),
             shape = RoundedCornerShape(12.dp)
           ) {
@@ -332,12 +349,12 @@ fun LoginScreen(
               text = "Predefined Demo Account",
               fontSize = 12.sp,
               fontWeight = FontWeight.Bold,
-              color = BankNavyDark
+              color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
             )
             Text(
               text = "Username: Sanjay G  |  PIN: 1234\nStrictly local mock simulation for mobile app testing.",
               fontSize = 11.sp,
-              color = BankTextSecondary,
+              color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
               lineHeight = 16.sp
             )
           }

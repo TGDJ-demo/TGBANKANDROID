@@ -37,6 +37,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -68,7 +70,9 @@ import com.example.viewmodel.Screen
 
 @Composable
 fun ProfileScreen(
-  viewModel: BankViewModel
+  viewModel: BankViewModel,
+  isDarkTheme: Boolean = false,
+  onDarkThemeChange: (Boolean) -> Unit = {}
 ) {
   val userProfile by viewModel.userProfile.collectAsState()
   val testControls by viewModel.testControls.collectAsState()
@@ -81,7 +85,7 @@ fun ProfileScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
       .verticalScroll(rememberScrollState())
       .padding(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally
@@ -96,7 +100,7 @@ fun ProfileScreen(
         text = "Profile & Settings",
         fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
-        color = BankNavyDark
+        color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
       )
       DemoBadge()
     }
@@ -153,7 +157,9 @@ fun ProfileScreen(
         Surface(
           color = if (effectiveKycStatus == "Verified") Color(0xFFDCFCE7) else Color(0xFFFEE2E2),
           shape = RoundedCornerShape(20.dp),
-          modifier = Modifier.clickable { viewModel.navigateTo(Screen.KycFlow) }
+          modifier = Modifier
+            .clickable { viewModel.navigateTo(Screen.KycFlow) }
+            .testTag("profile_kyc_status_action")
         ) {
           Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -204,6 +210,27 @@ fun ProfileScreen(
       elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
       Column(modifier = Modifier.padding(8.dp)) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .testTag("settings_dark_mode_row"),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Column(modifier = Modifier.weight(1f)) {
+            Text("Dark Mode", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = BankTextPrimary)
+            Text("Use a darker app appearance", fontSize = 11.sp, color = BankTextSecondary)
+          }
+          Switch(
+            checked = isDarkTheme,
+            onCheckedChange = onDarkThemeChange,
+            modifier = Modifier.testTag("settings_dark_mode_switch"),
+            colors = SwitchDefaults.colors(checkedTrackColor = BankBlueAccent)
+          )
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp), color = Color(0xFFF8FAFC))
+
         SettingsMenuItem(
           icon = Icons.Default.BugReport,
           title = "Test Controls / Error Simulation",

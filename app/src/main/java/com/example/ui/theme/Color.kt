@@ -31,6 +31,6 @@ val BankTextPrimary = Color(0xFF0F172A)
 val BankTextSecondary = Color(0xFF475569)
 val BankTextMuted = Color(0xFF94A3B8)
 
-val GradientStart = Color(0xFF1E3A8A)
-val GradientMid = Color(0xFF4F46E5)
+val GradientStart = Color(0xFF2563EB)
+val GradientMid = Color(0xFF0D9488)
 val GradientEnd = Color(0xFF7C3AED)

@@ -63,7 +63,7 @@ fun NotificationsScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
   ) {
     // Header & Actions
     Surface(

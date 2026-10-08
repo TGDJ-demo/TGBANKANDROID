@@ -115,9 +115,40 @@ fun InAppCameraScanner(
   }
 
   var camera by remember { mutableStateOf<Camera?>(null) }
+  var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
+  var cameraPreviewView by remember { mutableStateOf<PreviewView?>(null) }
   var isFlashlightOn by remember { mutableStateOf(false) }
   var cameraInitializationFailed by remember { mutableStateOf(false) }
   var useFrontCamera by remember { mutableStateOf(false) }
+
+  LaunchedEffect(useFrontCamera, hasCameraPermission, cameraPreviewView) {
+    val activePreview = cameraPreviewView ?: return@LaunchedEffect
+    if (!hasCameraPermission) return@LaunchedEffect
+
+    val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+    cameraProviderFuture.addListener({
+      try {
+        val provider = cameraProviderFuture.get()
+        val preview = Preview.Builder().build().also {
+          it.surfaceProvider = activePreview.surfaceProvider
+        }
+        val requestedSelector =
+          if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+        val selector = if (provider.hasCamera(requestedSelector)) requestedSelector else CameraSelector.DEFAULT_BACK_CAMERA
+        provider.unbindAll()
+        cameraProvider = provider
+        camera = provider.bindToLifecycle(lifecycleOwner, selector, preview)
+        cameraInitializationFailed = false
+      } catch (exc: Exception) {
+        Log.e(TAG, "Camera binding error", exc)
+        cameraInitializationFailed = true
+      }
+    }, ContextCompat.getMainExecutor(context))
+  }
+
+  DisposableEffect(cameraProvider) {
+    onDispose { cameraProvider?.unbindAll() }
+  }
 
   // Animated laser scan line
   val infiniteTransition = rememberInfiniteTransition(label = "scan_transition")
@@ -140,34 +171,16 @@ fun InAppCameraScanner(
     if (hasCameraPermission && !cameraInitializationFailed) {
       AndroidView(
         factory = { ctx ->
-          val previewView = PreviewView(ctx).apply {
+          val view = PreviewView(ctx).apply {
             scaleType = PreviewView.ScaleType.FILL_CENTER
           }
-          val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
-          cameraProviderFuture.addListener({
-            try {
-              val cameraProvider = cameraProviderFuture.get()
-              val preview = Preview.Builder().build().also {
-                it.surfaceProvider = previewView.surfaceProvider
-              }
-              val selector = if (useFrontCamera && cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)) {
-                CameraSelector.DEFAULT_FRONT_CAMERA
-              } else {
-                CameraSelector.DEFAULT_BACK_CAMERA
-              }
-              cameraProvider.unbindAll()
-              camera = cameraProvider.bindToLifecycle(lifecycleOwner, selector, preview)
-            } catch (exc: Exception) {
-              Log.e(TAG, "Camera binding error", exc)
-              cameraInitializationFailed = true
-            }
-          }, ContextCompat.getMainExecutor(ctx))
-          previewView
+          cameraPreviewView = view
+          view
         },
         modifier = Modifier.fillMaxSize()
       )
     } else {
-      // Safe fallback: Simulated high-tech camera viewfinder for emulator / permission denied
+      // Keep camera failures explicit rather than presenting a simulated viewfinder as a live camera.
       Box(
         modifier = Modifier
           .fillMaxSize()
@@ -190,14 +203,14 @@ fun InAppCameraScanner(
           )
           Spacer(modifier = Modifier.height(16.dp))
           Text(
-            text = if (!hasCameraPermission) "Camera Permission Required" else "Camera Viewfinder Active",
+            text = if (!hasCameraPermission) "Camera Permission Required" else "Unable to start device camera",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White
           )
           Spacer(modifier = Modifier.height(6.dp))
           Text(
-            text = if (!hasCameraPermission) "Grant permission to use physical device lens." else "Simulator mode active. Select a merchant QR below to test scanning.",
+            text = if (!hasCameraPermission) "Grant camera permission to use your device camera." else "Check camera availability and try again.",
             fontSize = 12.sp,
             color = Color(0xFF94A3B8),
             textAlign = TextAlign.Center
@@ -213,9 +226,18 @@ fun InAppCameraScanner(
                 }
               },
               colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
-              shape = RoundedCornerShape(10.dp)
+              shape = RoundedCornerShape(10.dp),
+              modifier = Modifier.testTag("camera_permission_button")
             ) {
               Text("Grant Camera Permission", color = Color.White)
+            }
+          } else {
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+              onClick = { cameraInitializationFailed = false },
+              modifier = Modifier.testTag("camera_retry_button")
+            ) {
+              Text("Retry Camera")
             }
           }
         }

@@ -73,10 +73,10 @@ class BankViewModel(
   val isBalanceVisible: StateFlow<Boolean> = _isBalanceVisible.asStateFlow()
 
   // Login State
-  private val _loginUsername = MutableStateFlow("Sanjay G")
+  private val _loginUsername = MutableStateFlow("")
   val loginUsername: StateFlow<String> = _loginUsername.asStateFlow()
 
-  private val _loginPin = MutableStateFlow("1234")
+  private val _loginPin = MutableStateFlow("")
   val loginPin: StateFlow<String> = _loginPin.asStateFlow()
 
   private val _loginError = MutableStateFlow<String?>(null)
@@ -220,7 +220,16 @@ class BankViewModel(
   }
 
   fun performLogout() {
+    _loginUsername.value = ""
+    _loginPin.value = ""
+    _loginError.value = null
     _screenStack.value = listOf(Screen.Login)
+  }
+
+  fun performBiometricLogin() {
+    _loginError.value = null
+    _screenStack.value = listOf(Screen.Main)
+    _selectedTab.value = BottomTab.HOME
   }
 
   // SEND MONEY FLOW

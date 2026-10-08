@@ -43,12 +43,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.AccountBalanceCard
@@ -56,13 +58,12 @@ import com.example.ui.components.QuickActionItem
 import com.example.ui.components.TransactionRowItem
 import com.example.ui.theme.BankBlueAccent
 import com.example.ui.theme.BankIceBlue
-import com.example.ui.theme.BankNavyDark
 import com.example.ui.theme.BankNavyLight
 import com.example.ui.theme.BankNavyPrimary
+import com.example.ui.theme.BankMagenta
 import com.example.ui.theme.BankSkyBlue
 import com.example.ui.theme.BankSuccessGreen
-import com.example.ui.theme.BankTextPrimary
-import com.example.ui.theme.BankTextSecondary
+import com.example.ui.theme.BankTeal
 import com.example.viewmodel.BankViewModel
 import com.example.viewmodel.BottomTab
 import com.example.viewmodel.Screen
@@ -83,7 +84,16 @@ fun HomeScreen(
   LazyColumn(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(
+        Brush.linearGradient(
+          listOf(
+            androidx.compose.material3.MaterialTheme.colorScheme.background,
+            BankIceBlue.copy(alpha = 0.45f),
+            BankTeal.copy(alpha = 0.07f),
+            BankMagenta.copy(alpha = 0.05f)
+          )
+        )
+      )
       .padding(horizontal = 16.dp)
       .testTag("home_screen_content")
   ) {
@@ -100,13 +110,14 @@ fun HomeScreen(
           Text(
             text = "Welcome back,",
             fontSize = 13.sp,
-            color = BankTextSecondary
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
           )
           Text(
             text = userProfile.name,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = BankNavyDark,
+            fontFamily = FontFamily.Serif,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.testTag("home_user_name")
           )
         }
@@ -156,7 +167,7 @@ fun HomeScreen(
         text = "Quick Actions",
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
-        color = BankNavyDark,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.testTag("quick_actions_header")
       )
 
@@ -166,7 +177,7 @@ fun HomeScreen(
       Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
       ) {
         FlowRow(
@@ -259,7 +270,7 @@ fun HomeScreen(
           .fillMaxWidth()
           .testTag("spending_summary_card"),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
       ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -273,12 +284,12 @@ fun HomeScreen(
                 text = "Spending Summary",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = BankNavyDark
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
               )
               Text(
                 text = "September 2026 • Simulated Outflow",
                 fontSize = 11.sp,
-                color = BankTextSecondary
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
               )
             }
             Surface(
@@ -315,13 +326,13 @@ fun HomeScreen(
                   text = item.category,
                   fontSize = 12.sp,
                   fontWeight = FontWeight.Medium,
-                  color = BankTextPrimary
+                  color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                   text = "$${String.format(Locale.US, "%,.2f", item.amount)} (${(item.percentage * 100).toInt()}%)",
                   fontSize = 12.sp,
                   fontWeight = FontWeight.SemiBold,
-                  color = BankTextSecondary
+                  color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                 )
               }
               Spacer(modifier = Modifier.height(3.dp))
@@ -351,7 +362,7 @@ fun HomeScreen(
           text = "Recent Transactions",
           fontSize = 16.sp,
           fontWeight = FontWeight.Bold,
-          color = BankNavyDark
+          color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
         )
         TextButton(
           onClick = { viewModel.selectTab(BottomTab.TRANSACTIONS) },

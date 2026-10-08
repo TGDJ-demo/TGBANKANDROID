@@ -4,10 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -57,9 +60,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,6 +111,7 @@ import com.example.model.PaymentAuthMethod
 import com.example.ui.theme.BankIndigo
 import com.example.ui.theme.BankMagenta
 import com.example.ui.theme.BankPurple
+import com.example.ui.theme.BankTeal
 import com.example.ui.theme.BankTextSecondary
 import kotlin.math.roundToInt
 
@@ -134,18 +146,19 @@ fun TGLogo(
 @Composable
 fun DemoBadge(
   modifier: Modifier = Modifier,
-  onClick: (() -> Unit)? = null
+  onClick: (() -> Unit)? = null,
+  compact: Boolean = true
 ) {
   Surface(
     modifier = modifier
       .clip(RoundedCornerShape(6.dp))
       .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-      .testTag("demo_indicator_chip"),
+      .testTag(if (onClick != null) "top_bar_demo_test_controls" else "demo_indicator_chip"),
     color = Color(0xFFFEF3C7),
     contentColor = Color(0xFF92400E)
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+      modifier = Modifier.padding(horizontal = if (compact) 7.dp else 8.dp, vertical = 3.dp),
       verticalAlignment = Alignment.CenterVertically
     ) {
       Box(
@@ -156,10 +169,10 @@ fun DemoBadge(
       )
       Spacer(modifier = Modifier.width(5.dp))
       Text(
-        text = "DEMO SIMULATION",
-        fontSize = 10.sp,
+        text = if (compact) "DEMO" else "DEMO SIMULATION",
+        fontSize = if (compact) 9.sp else 10.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 0.5.sp
+        letterSpacing = if (compact) 0.35.sp else 0.5.sp
       )
     }
   }
@@ -178,21 +191,28 @@ fun BankTopAppBar(
 ) {
   TopAppBar(
     title = {
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+      ) {
         if (!showBack) {
           TGLogo(size = 36.dp, fontSize = 16)
           Spacer(modifier = Modifier.width(10.dp))
         }
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
               text = title,
+              modifier = Modifier.weight(1f),
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
               fontSize = 18.sp,
               fontWeight = FontWeight.Bold,
+              fontFamily = FontFamily.Serif,
               color = Color.White
             )
             Spacer(modifier = Modifier.width(8.dp))
-            DemoBadge(onClick = onTestControlsClick)
+            DemoBadge(onClick = onTestControlsClick, compact = true)
           }
           if (subtitle != null) {
             Text(
@@ -270,7 +290,7 @@ fun BankBottomNavigationBar(
   onTabSelected: (BottomTab) -> Unit
 ) {
   NavigationBar(
-    containerColor = Color.White,
+    containerColor = MaterialTheme.colorScheme.surface,
     tonalElevation = 8.dp,
     modifier = Modifier.testTag("bottom_navigation_bar")
   ) {
@@ -280,9 +300,9 @@ fun BankBottomNavigationBar(
       icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
       label = { Text("Home") },
       colors = NavigationBarItemDefaults.colors(
-        selectedIconColor = BankNavyPrimary,
-        selectedTextColor = BankNavyPrimary,
-        indicatorColor = Color(0xFFDBEAFE)
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer
       ),
       modifier = Modifier.testTag("nav_home")
     )
@@ -292,9 +312,9 @@ fun BankBottomNavigationBar(
       icon = { Icon(Icons.Default.SwapHoriz, contentDescription = "Payments") },
       label = { Text("Payments") },
       colors = NavigationBarItemDefaults.colors(
-        selectedIconColor = BankNavyPrimary,
-        selectedTextColor = BankNavyPrimary,
-        indicatorColor = Color(0xFFDBEAFE)
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer
       ),
       modifier = Modifier.testTag("nav_payments")
     )
@@ -304,9 +324,9 @@ fun BankBottomNavigationBar(
       icon = { Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = "Transactions") },
       label = { Text("History") },
       colors = NavigationBarItemDefaults.colors(
-        selectedIconColor = BankNavyPrimary,
-        selectedTextColor = BankNavyPrimary,
-        indicatorColor = Color(0xFFDBEAFE)
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer
       ),
       modifier = Modifier.testTag("nav_transactions")
     )
@@ -316,9 +336,9 @@ fun BankBottomNavigationBar(
       icon = { Icon(Icons.Default.CreditCard, contentDescription = "Credit") },
       label = { Text("Credit") },
       colors = NavigationBarItemDefaults.colors(
-        selectedIconColor = BankNavyPrimary,
-        selectedTextColor = BankNavyPrimary,
-        indicatorColor = Color(0xFFDBEAFE)
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer
       ),
       modifier = Modifier.testTag("nav_credit")
     )
@@ -328,9 +348,9 @@ fun BankBottomNavigationBar(
       icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
       label = { Text("Profile") },
       colors = NavigationBarItemDefaults.colors(
-        selectedIconColor = BankNavyPrimary,
-        selectedTextColor = BankNavyPrimary,
-        indicatorColor = Color(0xFFDBEAFE)
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer
       ),
       modifier = Modifier.testTag("nav_profile")
     )
@@ -358,7 +378,13 @@ fun AccountBalanceCard(
         .fillMaxWidth()
         .background(
           Brush.linearGradient(
-            colors = listOf(BankNavyDark, BankNavyPrimary, Color(0xFF1E3A8A))
+            colors = listOf(
+              BankNavyDark,
+              BankNavyPrimary,
+              Color(0xFF075E64),
+              Color(0xFF4C1D95),
+              Color(0xFF9D174D)
+            )
           )
         )
         .padding(20.dp)
@@ -470,7 +496,7 @@ fun AccountBalanceCard(
               Icon(
                 imageVector = Icons.Default.ContentCopy,
                 contentDescription = "Copy account number",
-                tint = Color(0xFF93C5FD),
+                tint = BankBlueAccent,
                 modifier = Modifier.size(16.dp)
               )
             }
@@ -542,7 +568,7 @@ fun QuickActionItem(
       text = label,
       fontSize = 11.sp,
       fontWeight = FontWeight.SemiBold,
-      color = BankTextPrimary,
+      color = MaterialTheme.colorScheme.onSurface,
       maxLines = 1
     )
   }
@@ -661,61 +687,106 @@ fun SlideToPay(
   onCompleted: () -> Unit,
   enabled: Boolean = true,
   label: String = "Slide to Pay",
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  testTag: String = "slide_to_pay"
 ) {
   var offsetX by remember { mutableStateOf(0f) }
-  val maxOffset = 220f
-  val progress = (offsetX / maxOffset).coerceIn(0f, 1f)
+  val density = LocalDensity.current
 
-  Box(
+  BoxWithConstraints(
     modifier = modifier
       .fillMaxWidth()
-      .height(56.dp)
-      .clip(RoundedCornerShape(28.dp))
-      .background(
-        Brush.horizontalGradient(
-          listOf(BankIndigo, BankPurple, BankMagenta)
-        )
-      )
-      .testTag("slide_to_pay_track")
+      .height(64.dp)
   ) {
-    Text(
-      text = if (progress > 0.85f) "Release to confirm" else label,
-      color = Color.White,
-      fontWeight = FontWeight.Bold,
-      fontSize = 14.sp,
-      modifier = Modifier.align(Alignment.Center)
-    )
+    val thumbSize = 56.dp
+    val maxOffset = with(density) { (maxWidth - thumbSize).toPx().coerceAtLeast(0f) }
+    val progress = (offsetX / maxOffset.coerceAtLeast(1f)).coerceIn(0f, 1f)
+
     Box(
       modifier = Modifier
-        .offset { IntOffset(offsetX.roundToInt(), 0) }
-        .size(52.dp)
-        .padding(2.dp)
-        .clip(CircleShape)
-        .background(Color.White)
-        .testTag("slide_to_pay_thumb")
-        .pointerInput(enabled) {
-          if (!enabled) return@pointerInput
-          detectHorizontalDragGestures(
-            onDragEnd = {
-              if (offsetX >= maxOffset * 0.9f) {
-                onCompleted()
-              }
-              offsetX = 0f
-            },
-            onHorizontalDrag = { _, dragAmount ->
-              offsetX = (offsetX + dragAmount).coerceIn(0f, maxOffset)
-            }
+        .fillMaxSize()
+        .clip(RoundedCornerShape(32.dp))
+        .background(
+          Brush.horizontalGradient(
+            listOf(BankBlueAccent, BankTeal, BankIndigo, BankPurple, BankMagenta)
           )
-        },
-      contentAlignment = Alignment.Center
+        )
+        .testTag("${testTag}_track")
+        .semantics {
+          contentDescription = label
+          stateDescription = if (enabled) "${(progress * 100).roundToInt()} percent" else "Unavailable"
+          progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
+          setProgress { requestedProgress ->
+            if (!enabled) return@setProgress false
+            val targetProgress = requestedProgress.coerceIn(0f, 1f)
+            if (targetProgress >= 0.9f) {
+              offsetX = 0f
+              onCompleted()
+            } else {
+              offsetX = targetProgress * maxOffset
+            }
+            true
+          }
+          if (!enabled) disabled()
+        }
     ) {
-      Icon(
-        Icons.Default.ChevronRight,
-        contentDescription = "Slide to pay",
-        tint = BankPurple,
-        modifier = Modifier.size(28.dp)
+      Text(
+        text = if (progress > 0.85f) "Release to confirm" else label,
+        color = Color.White,
+        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp,
+        modifier = Modifier
+          .align(Alignment.Center)
+          .padding(horizontal = thumbSize + 8.dp)
       )
+      Box(
+        modifier = Modifier
+          .align(Alignment.CenterStart)
+          .offset { IntOffset(offsetX.roundToInt(), 0) }
+          .size(thumbSize)
+          .padding(3.dp)
+          .clip(CircleShape)
+          .background(Color.White)
+          .testTag("${testTag}_thumb")
+          .semantics {
+            contentDescription = label
+            stateDescription = "${(progress * 100).roundToInt()} percent"
+            progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
+            setProgress { requestedProgress ->
+              if (!enabled) return@setProgress false
+              val targetProgress = requestedProgress.coerceIn(0f, 1f)
+              if (targetProgress >= 0.9f) {
+                offsetX = 0f
+                onCompleted()
+              } else {
+                offsetX = targetProgress * maxOffset
+              }
+              true
+            }
+            if (!enabled) disabled()
+          }
+          .pointerInput(enabled, maxOffset) {
+            if (!enabled) return@pointerInput
+            detectHorizontalDragGestures(
+              onDragEnd = {
+                val completed = offsetX >= maxOffset * 0.9f
+                offsetX = 0f
+                if (completed) onCompleted()
+              },
+              onHorizontalDrag = { _, dragAmount ->
+                offsetX = (offsetX + dragAmount).coerceIn(0f, maxOffset)
+              }
+            )
+          },
+        contentAlignment = Alignment.Center
+      ) {
+        Icon(
+          Icons.Default.ChevronRight,
+          contentDescription = null,
+          tint = BankPurple,
+          modifier = Modifier.size(28.dp)
+        )
+      }
     }
   }
 }
@@ -757,7 +828,9 @@ fun OtpVerificationDialog(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
           modifier = Modifier
             .fillMaxWidth()
-            .testTag("otp_input_field")
+            .semantics { contentDescription = "One-time password" }
+            .testTag("otp_input_field"),
+          shape = RoundedCornerShape(16.dp)
         )
         error?.let {
           Text(it, color = BankErrorRed, fontSize = 12.sp, modifier = Modifier.testTag("otp_error_text"))
@@ -815,7 +888,8 @@ fun MpinVerificationDialog(
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
           modifier = Modifier
             .fillMaxWidth()
-            .testTag("mpin_input_field")
+            .testTag("mpin_input_field"),
+          shape = RoundedCornerShape(16.dp)
         )
         error?.let {
           Text(it, color = BankErrorRed, fontSize = 12.sp, modifier = Modifier.testTag("mpin_error_text"))
@@ -1074,7 +1148,7 @@ fun PaymentSecurityAuthDialog(
                     Surface(
                       modifier = Modifier
                         .weight(1f)
-                        .height(44.dp)
+                        .height(48.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable {
                           when (key) {
@@ -1146,10 +1220,10 @@ fun PaymentSecurityAuthDialog(
                 contentAlignment = Alignment.Center
               ) {
                 Icon(
-                  imageVector = Icons.Default.CheckCircle,
+                  imageVector = Icons.Default.Fingerprint,
                   contentDescription = "Fingerprint Sensor",
                   tint = BankNavyPrimary,
-                  modifier = Modifier.size(42.dp)
+                  modifier = Modifier.size(42.dp).testTag("biometric_sensor_fingerprint")
                 )
               }
               Spacer(modifier = Modifier.height(12.dp))
@@ -1174,7 +1248,7 @@ fun PaymentSecurityAuthDialog(
                 },
                 modifier = Modifier
                   .fillMaxWidth()
-                  .height(46.dp)
+                  .height(48.dp)
                   .testTag("biometric_verify_button"),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = BankNavyPrimary)
@@ -1212,8 +1286,8 @@ fun PaymentSecurityAuthDialog(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 modifier = Modifier
                   .fillMaxWidth()
-                  .testTag("otp_input_field"),
-                shape = RoundedCornerShape(12.dp)
+                  .testTag("payment_auth_otp_input_field"),
+                shape = RoundedCornerShape(16.dp)
               )
               Spacer(modifier = Modifier.height(10.dp))
               Row(
@@ -1243,7 +1317,7 @@ fun PaymentSecurityAuthDialog(
                 },
                 modifier = Modifier
                   .fillMaxWidth()
-                  .height(46.dp)
+                  .height(48.dp)
                   .testTag("otp_confirm_button"),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = BankNavyPrimary)
@@ -1278,4 +1352,3 @@ fun PaymentSecurityAuthDialog(
     }
   }
 }
-

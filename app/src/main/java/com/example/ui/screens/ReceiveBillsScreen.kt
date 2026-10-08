@@ -3,7 +3,6 @@ package com.example.ui.screens
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -82,7 +83,7 @@ fun ReceiveMoneyScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
       .verticalScroll(rememberScrollState())
       .padding(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally
@@ -293,7 +294,7 @@ fun PayBillsScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
       .verticalScroll(rememberScrollState())
       .padding(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally
@@ -340,11 +341,15 @@ fun PayBillsScreen(
               .fillMaxWidth()
               .padding(vertical = 4.dp)
               .clip(RoundedCornerShape(12.dp))
-              .clickable {
-                selectedBiller = biller.name
-                billAmount = String.format(Locale.US, "%.2f", biller.defaultAmount)
-                errorMessage = null
-              }
+              .selectable(
+                selected = isSelected,
+                onClick = {
+                  selectedBiller = biller.name
+                  billAmount = String.format(Locale.US, "%.2f", biller.defaultAmount)
+                  errorMessage = null
+                },
+                role = Role.RadioButton
+              )
               .testTag("biller_${biller.name.take(6).replace(" ", "_")}"),
             color = if (isSelected) Color(0xFFEFF6FF) else Color(0xFFF8FAFC),
             border = if (isSelected) androidx.compose.foundation.BorderStroke(1.5.dp, BankBlueAccent) else null

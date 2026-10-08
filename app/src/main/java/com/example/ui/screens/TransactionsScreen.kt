@@ -74,7 +74,7 @@ fun TransactionsScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
   ) {
     // Top Section
     Surface(
@@ -108,7 +108,10 @@ fun TransactionsScreen(
           },
           trailingIcon = {
             if (searchQuery.isNotEmpty()) {
-              IconButton(onClick = { viewModel.updateTxSearch("") }) {
+              IconButton(
+                onClick = { viewModel.updateTxSearch("") },
+                modifier = Modifier.testTag("tx_clear_search_button")
+              ) {
                 Icon(Icons.Default.Clear, contentDescription = "Clear search")
               }
             }
@@ -227,7 +230,7 @@ fun TransactionDetailScreen(
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .background(Color(0xFFF8FAFC))
+      .background(com.example.ui.theme.bankPremiumBackgroundBrush())
       .padding(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally
   ) {

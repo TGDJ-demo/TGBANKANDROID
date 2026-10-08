@@ -27,6 +27,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
 
 class BankRepository {
 
@@ -374,86 +375,87 @@ class BankRepository {
     addNotification("Beneficiary Added", "${beneficiary.name} (${beneficiary.bankName}) saved successfully.")
   }
 
-  /**
-   * Real HTTP call so network proxies / Logcat show actual traffic.
-   * Uses httpbin.org/post (public echo service) to simulate bank rail API.
-   */
+  /** Sends sanitized demo telemetry to an echo endpoint so test proxies can observe mock API traffic. */
   suspend fun callPaymentApi(
-    endpointLabel: String,
-    payload: Map<String, Any?>
+    endpointLabel: String
   ): Result<String> = withContext(Dispatchers.IO) {
     try {
-      if (_testControls.value.simulateNetworkError) {
+      val controls = _testControls.value
+      if (controls.simulateNetworkError) {
+        _lastApiResponse.value = "SIMULATED NETWORK FAILURE | $endpointLabel"
         return@withContext Result.failure(Exception("Simulated network timeout. Please check your connection."))
       }
+
+      val chaosApiFailure = controls.chaosModeEnabled && Random.nextInt(100) < 25
+      val chaosSlowApi = controls.chaosModeEnabled && Random.nextBoolean()
+      val slowApi = controls.simulateSlowApi || chaosSlowApi
+      val requestId = generateTxId()
+      _lastApiResponse.value = "PENDING | $endpointLabel | request_id=$requestId"
       val json = JSONObject()
-      payload.forEach { (k, v) -> json.put(k, v ?: JSONObject.NULL) }
+        .put("event", "mock_payment_attempt")
+        .put("endpoint", endpointLabel)
+        .put("request_id", requestId)
+        .put("demo", true)
+
       val body = json.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
-      val targetUrl = if (_testControls.value.useLocalProxy) {
-        // route to local machine (emulator host) so Charles/proxy can capture traffic
-        "http://${_testControls.value.localProxyHost}:${_testControls.value.localProxyPort}/post"
+      val targetUrl = if (slowApi) {
+        "https://httpbin.org/delay/4"
       } else {
-        "https://httpbin.org/post"
+        "https://httpbin.org/anything/tgbank/api/v1/$endpointLabel"
       }
       val requestBuilder = Request.Builder()
         .url(targetUrl)
         .addHeader("X-TG-Bank-Endpoint", endpointLabel)
         .addHeader("X-TG-Client", "TG-Bank-Android-Demo")
+        .addHeader("X-TG-Request-Id", requestId)
+        .addHeader("X-TG-Mock-Payload-Sanitized", "true")
         .addHeader("Content-Type", "application/json")
 
-      if (_testControls.value.simulateUnsecuredWifi) {
+      if (controls.simulateUnsecuredWifi) {
         requestBuilder.addHeader("X-Simulated-Unsecured-Wifi", "true")
       }
-      if (_testControls.value.developerOptionsEnabled) {
+      if (controls.developerOptionsEnabled) {
         requestBuilder.addHeader("X-Developer-Options", "true")
       }
+      if (controls.simulateAccessibilityFailure) {
+        requestBuilder.addHeader("X-Simulated-Accessibility-Policy-Failure", "true")
+      }
+      if (controls.simulateApiFailure || chaosApiFailure) {
+        requestBuilder.addHeader("X-Simulated-API-Failure", "true")
+      }
 
-      val request = requestBuilder.post(body).build()
-
+      val request = if (slowApi) requestBuilder.get().build() else requestBuilder.post(body).build()
       Log.i(TAG, "API REQUEST [$endpointLabel] -> ${request.url}")
       Log.i(TAG, "API PAYLOAD: $json")
 
-      // Add diagnostic headers when test controls request simulated network/device states
-      if (_testControls.value.simulateUnsecuredWifi) {
-        // Some proxies may require explicit header to mark traffic
-        Log.w(TAG, "Simulating unsecured WiFi for request: $endpointLabel")
+      val clientToUse = if (controls.useLocalProxy) {
+        val proxy = java.net.Proxy(
+          java.net.Proxy.Type.HTTP,
+          java.net.InetSocketAddress(controls.localProxyHost, controls.localProxyPort)
+        )
+        client.newBuilder().proxy(proxy).build()
+      } else {
+        client
       }
-      if (_testControls.value.developerOptionsEnabled) {
-        Log.w(TAG, "Developer options flag enabled for request: $endpointLabel")
-      }
-
-      // Build a client that routes through the emulator host proxy when requested so tools like Charles can capture traffic.
-      val clientToUse = if (_testControls.value.useLocalProxy) {
-        try {
-          val proxy = java.net.Proxy(java.net.Proxy.Type.HTTP, java.net.InetSocketAddress(_testControls.value.localProxyHost, _testControls.value.localProxyPort))
-
-          // Trust-all SSL context for local proxy capture ONLY (testing). Do not enable in production.
-          val trustAllCerts = arrayOf<javax.net.ssl.TrustManager>(object : javax.net.ssl.X509TrustManager {
-            override fun checkClientTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
-            override fun checkServerTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
-            override fun getAcceptedIssuers(): Array<java.security.cert.X509Certificate> = arrayOf()
-          })
-          val sslContext = javax.net.ssl.SSLContext.getInstance("TLS")
-          sslContext.init(null, trustAllCerts, java.security.SecureRandom())
-          val sslSocketFactory = sslContext.socketFactory
-
-          OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(12, TimeUnit.SECONDS)
-            .proxy(proxy)
-            .sslSocketFactory(sslSocketFactory, trustAllCerts[0] as javax.net.ssl.X509TrustManager)
-            .hostnameVerifier { _, _ -> true }
-            .build()
-        } catch (e: Exception) {
-          Log.w(TAG, "Failed to create proxied client: ${e.message}")
-          client
-        }
-      } else client
 
       clientToUse.newCall(request).execute().use { response ->
         val responseBody = response.body?.string().orEmpty()
         Log.i(TAG, "API RESPONSE [${response.code}] $responseBody")
-        _lastApiResponse.value = "HTTP ${response.code} | $endpointLabel | ${responseBody.take(200)}"
+        val securityBlock = when {
+          controls.simulateAccessibilityFailure -> "Simulated accessibility security-policy block."
+          controls.simulateUnsecuredWifi -> "Simulated unsecured-Wi-Fi security block."
+          controls.developerOptionsEnabled -> "Simulated developer-options security block."
+          else -> null
+        }
+        if (securityBlock != null) {
+          _lastApiResponse.value = "HTTP ${response.code} | $endpointLabel | BLOCKED"
+          return@withContext Result.failure(Exception(securityBlock))
+        }
+        if (controls.simulateApiFailure || chaosApiFailure) {
+          _lastApiResponse.value = "HTTP ${response.code} | $endpointLabel | SIMULATED API FAILURE"
+          return@withContext Result.failure(Exception("Simulated payment API failure."))
+        }
+        _lastApiResponse.value = "HTTP ${response.code} | $endpointLabel | request_id=$requestId"
         if (!response.isSuccessful) {
           return@withContext Result.failure(Exception("Upstream bank API returned ${response.code}"))
         }
@@ -481,21 +483,7 @@ class BankRepository {
     if (_testControls.value.forceInsufficientBalance || _userProfile.value.balance < amount) {
       return Result.failure(Exception("Insufficient demo balance."))
     }
-
-    val apiResult = callPaymentApi(
-      endpointLabel = "rail/${rail.name.lowercase()}/transfer",
-      payload = mapOf(
-        "rail" to rail.name,
-        "amount" to amount,
-        "currency" to "USD",
-        "beneficiary_name" to recipientName,
-        "account" to accountNumber,
-        "ifsc_or_routing" to ifsc,
-        "note" to note,
-        "client_ref" to generateTxId(),
-        "beneficiary_id" to beneficiaryId
-      )
-    )
+    val apiResult = callPaymentApi(endpointLabel = "rail/${rail.name.lowercase()}/transfer")
     if (apiResult.isFailure) {
       return Result.failure(apiResult.exceptionOrNull() ?: Exception("Payment API failed"))
     }
@@ -543,16 +531,7 @@ class BankRepository {
     if (_testControls.value.forceInsufficientBalance || _userProfile.value.balance < amount) {
       return Result.failure(Exception("Insufficient demo balance."))
     }
-
-    val apiResult = callPaymentApi(
-      endpointLabel = "upi/pay",
-      payload = mapOf(
-        "upi_id" to upiId,
-        "amount" to amount,
-        "note" to note,
-        "merchant" to (merchantName ?: upiId)
-      )
-    )
+    val apiResult = callPaymentApi(endpointLabel = "upi/pay")
     if (apiResult.isFailure) {
       return Result.failure(apiResult.exceptionOrNull() ?: Exception("UPI API failed"))
     }
@@ -631,14 +610,7 @@ class BankRepository {
       return Result.failure(Exception("Credit payment declined."))
     }
 
-    val apiResult = callPaymentApi(
-      endpointLabel = "credit/pay-bill",
-      payload = mapOf(
-        "amount" to amount,
-        "card_id" to (cardId ?: "CARD_BLACK"),
-        "account" to _userProfile.value.rawAccountNumber
-      )
-    )
+    val apiResult = callPaymentApi(endpointLabel = "credit/pay-bill")
     if (apiResult.isFailure) {
       return Result.failure(apiResult.exceptionOrNull() ?: Exception("Credit API failed"))
     }

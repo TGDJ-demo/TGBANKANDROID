@@ -82,6 +82,7 @@ data class NotificationItem(
 )
 
 data class TestControlState(
+  val chaosModeEnabled: Boolean = false,
   val forceInsufficientBalance: Boolean = false,
   val forceFailedTransaction: Boolean = false,
   val simulateNetworkError: Boolean = false,
@@ -90,14 +91,15 @@ data class TestControlState(
   val mockBiometricSuccess: Boolean = true,
   val requirePaymentAuth: Boolean = true,
   val forceOtpAlways: Boolean = false,
-  val seedDatabaseOnLaunch: Boolean = false
-  ,
-  // When true, route demo payment API calls to a local proxy (useful for Charles/mitm)
+  val seedDatabaseOnLaunch: Boolean = false,
   val useLocalProxy: Boolean = false,
   val localProxyHost: String = "10.0.2.2",
-  val localProxyPort: Int = 8888
-  ,
-  // Simulate device/network state for testing
+  val localProxyPort: Int = 8888,
+  val simulateApiFailure: Boolean = false,
+  val simulateSlowApi: Boolean = false,
+  val simulateAccessibilityFailure: Boolean = false,
+  val simulateIdleLogout: Boolean = false,
+  val idleLogoutTimeoutSeconds: Int = 60,
   val simulateUnsecuredWifi: Boolean = false,
   val developerOptionsEnabled: Boolean = false
 )
