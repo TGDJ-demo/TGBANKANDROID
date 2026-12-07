@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.TransactionType
 import com.example.ui.camera.InAppCameraScanner
+import com.example.ui.camera.UpiQrPayment
 import com.example.ui.components.DemoBadge
 import com.example.ui.components.PaymentSecurityAuthDialog
 import com.example.ui.components.TransactionRowItem
@@ -122,10 +123,10 @@ fun UpiScreen(
 
   if (showInAppScanner) {
     InAppCameraScanner(
-      onQrScanned = { payload, merchant, amt ->
-        viewModel.updateUpiId("merchant@tg")
-        viewModel.updateUpiAmount(String.format(Locale.US, "%.2f", amt))
-        pendingMerchant = merchant
+      onQrScanned = { payment: UpiQrPayment ->
+        viewModel.updateUpiId(payment.payeeId)
+        viewModel.updateUpiAmount(payment.amount?.let { String.format(Locale.US, "%.2f", it) } ?: "")
+        pendingMerchant = payment.payeeName ?: payment.payeeId
         showInAppScanner = false
         viewModel.setUpiTab(0)
       },

@@ -14,7 +14,7 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.android.testgridbank"
+    applicationId = "com.testgrid.bank"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
@@ -118,6 +118,7 @@ dependencies {
   implementation(libs.androidx.fragment.ktx)
   implementation("androidx.biometric:biometric:1.1.0")
   implementation(libs.logging.interceptor)
+  implementation(libs.mlkit.barcode.scanning)
   implementation(libs.moshi.kotlin)
   implementation(libs.okhttp)
   // implementation(libs.play.services.location)

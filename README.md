@@ -52,6 +52,24 @@ Access via the flask icon in the top app bar. Includes:
 
 Filter Logcat by tag **`TGBankAPI`** for request/response diagnostics. To capture HTTP traffic in Charles, enable **Test Controls → Mock API & Charles Proxy → Route through Charles Proxy** and enter the Charles host reachable from the device (the default `10.0.2.2` is Android Emulator-only), or configure the device Wi-Fi proxy to Charles. To decrypt HTTPS in a debuggable APK, install the Charles user certificate and enable SSL Proxying for `httpbin.org`; the debug build trusts user-installed certificates, while release builds do not. Requests can be matched by `/anything/tgbank/api/v1/upi/pay`, the `X-TG-Bank-Endpoint` header, and unique `X-TG-Request-Id`. Appium can also read `upi_mock_api_response` on the UPI screen or `mock_api_response_status` in Test Controls. This is mock traffic only; use demo data, never real payment details.
 
+## Appium + TestNG QR payment test
+
+The Java/TestNG test in `appium-tests/` logs in with Sanjay G's demo credentials, opens UPI Scan & Pay, uploads the QR image through TestGrid's image-integration API, injects it into the auto-allocated Android session, completes the demo MPIN step, and asserts the simulated completed status and a non-empty transaction ID. Per TestGrid's [QuantumGrid guide](https://testgrid.io/docs/document/quantumgrid-guide/), omitting a device UDID allows auto-allocation from the available Android pool. Its [camera image-injection guide](https://testgrid.io/docs/document/image-injection-for-camera-testing-on-real-devices/) documents the image-ID injection flow used here.
+
+Build and run it with:
+
+```bash
+export TESTGRID_USER_TOKEN="<TestGrid user token>"
+export TESTGRID_SESSION_COOKIE="ci_session=<TestGrid session cookie>"
+export TESTGRID_PROJECT_NAME="DJAppGrid2026"
+export TESTGRID_QR_IMAGE_PATH="/Users/testgrid/Downloads/tgbank_qr_bluebottle.png"
+# Optional: install the app on the allocated device from a TestGrid-reachable APK URL.
+export TESTGRID_APP_URL="<HTTPS APK URL>"
+bash ./gradlew :appium-tests:test --rerun-tasks
+```
+
+If `TESTGRID_APP_URL` is unset, the app must already be installed on devices in the selected TestGrid pool. Set it to a TestGrid-reachable HTTPS APK URL to have Appium install the build on the auto-allocated device; a local filesystem path is not reachable by TestGrid. The documented camera injection API requires Android 13 or later, so only free Android 13+ devices are eligible. QuantumGrid queues for an available device for up to 10 minutes; the Appium HTTP read timeout is configured longer than that. The test retries once after an immediate `device_availability_denied`; repeated 503 responses mean the pool has no free matching device, which must be resolved in TestGrid rather than by changing the payment flow. `APPIUM_SERVER_URL` and `TESTGRID_API_BASE_URL` can override their defaults. Keep the token and session cookie in environment variables; do not commit them. The CameraX scanner decodes UPI QR frames, fills the payee and encoded amount for review, then the payment remains the app's local/mock simulation.
+
 ## Android Studio open instructions (important)
 
 1. **Unzip** `tg-bank-updated.zip` into a folder, e.g.  

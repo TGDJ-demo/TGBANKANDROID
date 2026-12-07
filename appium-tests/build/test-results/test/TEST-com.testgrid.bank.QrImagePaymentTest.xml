@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.testgrid.bank.QrImagePaymentTest" tests="2" skipped="1" failures="1" errors="0" timestamp="2026-12-07T19:10:03.084Z" hostname="192.168.1.6" time="33.897">
+  <properties/>
+  <testcase name="setUp" classname="com.testgrid.bank.QrImagePaymentTest" time="33.891">
+    <failure message="java.lang.IllegalStateException: TestGrid Appium session creation failed: SessionNotCreatedException: Could not start a new session. Response code 500. Message: Cannot start the 'com.testgrid.bank' application. Consider checking the driver's troubleshooting documentation. Original error: Error executing adbExec. Original error: 'Command '/Users/testgrid/Library/Android/sdk/platform-tools/adb -P 5037 -s 48101FDAQ00229 shell am start-activity -W -n com.testgrid.bank/com.testgrid.bank.MainActivity -S -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000' exited with code 1'; Command output: Stopping: com.testgrid.bank&#10;Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.testgrid.bank/.MainActivity }&#10;Error type 3&#10;Error: Activity class {com.testgrid.bank/com.testgrid.bank.MainActivity} does not exist.&#10; UDID: 48101FDAQ00229 &#10;Host info: host: '192.168.1.6', ip: '2404:7c80:5c:99de:f061:24c3:3a7c:6b6e%en0'&#10;Build info: version: '4.34.0', revision: '707dcb4246*'&#10;System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.2.1', java.version: '21.0.11'&#10;Driver info: io.appium.java_client.android.AndroidDriver&#10;Command: [null, newSession {capabilities=[Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}]}]&#10;Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}" type="java.lang.IllegalStateException">java.lang.IllegalStateException: TestGrid Appium session creation failed: SessionNotCreatedException: Could not start a new session. Response code 500. Message: Cannot start the 'com.testgrid.bank' application. Consider checking the driver's troubleshooting documentation. Original error: Error executing adbExec. Original error: 'Command '/Users/testgrid/Library/Android/sdk/platform-tools/adb -P 5037 -s 48101FDAQ00229 shell am start-activity -W -n com.testgrid.bank/com.testgrid.bank.MainActivity -S -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000' exited with code 1'; Command output: Stopping: com.testgrid.bank
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.testgrid.bank/.MainActivity }
+Error type 3
+Error: Activity class {com.testgrid.bank/com.testgrid.bank.MainActivity} does not exist.
+ UDID: 48101FDAQ00229 
+Host info: host: '192.168.1.6', ip: '2404:7c80:5c:99de:f061:24c3:3a7c:6b6e%en0'
+Build info: version: '4.34.0', revision: '707dcb4246*'
+System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.2.1', java.version: '21.0.11'
+Driver info: io.appium.java_client.android.AndroidDriver
+Command: [null, newSession {capabilities=[Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}]}]
+Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}
+	at com.testgrid.bank.QrImagePaymentTest.sessionCreationFailure(QrImagePaymentTest.java:160)
+	at com.testgrid.bank.QrImagePaymentTest.createDriverWithAvailabilityRetry(QrImagePaymentTest.java:129)
+	at com.testgrid.bank.QrImagePaymentTest.setUp(QrImagePaymentTest.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethodConsideringTimeout(MethodInvocationHelper.java:71)
+	at org.testng.internal.invokers.ConfigInvoker.invokeConfigurationMethod(ConfigInvoker.java:400)
+	at org.testng.internal.invokers.ConfigInvoker.invokeConfigurations(ConfigInvoker.java:333)
+	at org.testng.internal.invokers.TestMethodWorker.invokeBeforeClassMethods(TestMethodWorker.java:188)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.gradle.api.internal.tasks.testing.testng.TestNGTestRunner.runTests(TestNGTestRunner.java:131)
+	at org.gradle.api.internal.tasks.testing.testng.TestNGTestDefinitionProcessor.stop(TestNGTestDefinitionProcessor.java:110)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.stop(SuiteTestDefinitionProcessor.java:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.stop(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$3.run(TestWorker.java:195)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <testcase name="scansInjectedQrAndCompletesPaymentWithTransactionId" classname="com.testgrid.bank.QrImagePaymentTest" time="0.0">
+    <skipped message="java.lang.IllegalStateException: TestGrid Appium session creation failed: SessionNotCreatedException: Could not start a new session. Response code 500. Message: Cannot start the 'com.testgrid.bank' application. Consider checking the driver's troubleshooting documentation. Original error: Error executing adbExec. Original error: 'Command '/Users/testgrid/Library/Android/sdk/platform-tools/adb -P 5037 -s 48101FDAQ00229 shell am start-activity -W -n com.testgrid.bank/com.testgrid.bank.MainActivity -S -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000' exited with code 1'; Command output: Stopping: com.testgrid.bank&#10;Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.testgrid.bank/.MainActivity }&#10;Error type 3&#10;Error: Activity class {com.testgrid.bank/com.testgrid.bank.MainActivity} does not exist.&#10; UDID: 48101FDAQ00229 &#10;Host info: host: '192.168.1.6', ip: '2404:7c80:5c:99de:f061:24c3:3a7c:6b6e%en0'&#10;Build info: version: '4.34.0', revision: '707dcb4246*'&#10;System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.2.1', java.version: '21.0.11'&#10;Driver info: io.appium.java_client.android.AndroidDriver&#10;Command: [null, newSession {capabilities=[Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}]}]&#10;Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}" type="java.lang.IllegalStateException">java.lang.IllegalStateException: TestGrid Appium session creation failed: SessionNotCreatedException: Could not start a new session. Response code 500. Message: Cannot start the 'com.testgrid.bank' application. Consider checking the driver's troubleshooting documentation. Original error: Error executing adbExec. Original error: 'Command '/Users/testgrid/Library/Android/sdk/platform-tools/adb -P 5037 -s 48101FDAQ00229 shell am start-activity -W -n com.testgrid.bank/com.testgrid.bank.MainActivity -S -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000' exited with code 1'; Command output: Stopping: com.testgrid.bank
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.testgrid.bank/.MainActivity }
+Error type 3
+Error: Activity class {com.testgrid.bank/com.testgrid.bank.MainActivity} does not exist.
+ UDID: 48101FDAQ00229 
+Host info: host: '192.168.1.6', ip: '2404:7c80:5c:99de:f061:24c3:3a7c:6b6e%en0'
+Build info: version: '4.34.0', revision: '707dcb4246*'
+System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.2.1', java.version: '21.0.11'
+Driver info: io.appium.java_client.android.AndroidDriver
+Command: [null, newSession {capabilities=[Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}]}]
+Capabilities {appium:app: https://cotesterdemo.testgr..., appium:appActivity: com.testgrid.bank.MainActivity, appium:appPackage: com.testgrid.bank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:noReset: false, appium:uiautomator2ServerLaunchTimeout: 90000, platformName: ANDROID, tg:enableCameraInjection: true, tg:projectName: DJAppGrid2026, tg:queue: true, tg:queueTimeout: 1800, tg:testName: TGBankQrPayment-1796670603089, tg:userToken: [REDACTED]}
+	at com.testgrid.bank.QrImagePaymentTest.sessionCreationFailure(QrImagePaymentTest.java:160)
+	at com.testgrid.bank.QrImagePaymentTest.createDriverWithAvailabilityRetry(QrImagePaymentTest.java:129)
+	at com.testgrid.bank.QrImagePaymentTest.setUp(QrImagePaymentTest.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethodConsideringTimeout(MethodInvocationHelper.java:71)
+	at org.testng.internal.invokers.ConfigInvoker.invokeConfigurationMethod(ConfigInvoker.java:400)
+	at org.testng.internal.invokers.ConfigInvoker.invokeConfigurations(ConfigInvoker.java:333)
+	at org.testng.internal.invokers.TestMethodWorker.invokeBeforeClassMethods(TestMethodWorker.java:188)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:128)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.gradle.api.internal.tasks.testing.testng.TestNGTestRunner.runTests(TestNGTestRunner.java:131)
+	at org.gradle.api.internal.tasks.testing.testng.TestNGTestDefinitionProcessor.stop(TestNGTestDefinitionProcessor.java:110)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.stop(SuiteTestDefinitionProcessor.java:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.stop(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$3.run(TestWorker.java:195)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</skipped>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

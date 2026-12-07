@@ -11,9 +11,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.common.InputImage
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -78,6 +83,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val TAG = "InAppCamera"
 
@@ -86,7 +92,7 @@ private const val TAG = "InAppCamera"
  */
 @Composable
 fun InAppCameraScanner(
-  onQrScanned: (qrPayload: String, merchant: String, amount: Double) -> Unit,
+  onQrScanned: (UpiQrPayment) -> Unit,
   onClose: () -> Unit
 ) {
   val context = LocalContext.current
@@ -120,8 +126,18 @@ fun InAppCameraScanner(
   var isFlashlightOn by remember { mutableStateOf(false) }
   var cameraInitializationFailed by remember { mutableStateOf(false) }
   var useFrontCamera by remember { mutableStateOf(false) }
+  var scanError by remember { mutableStateOf<String?>(null) }
+  val hasScanned = remember { AtomicBoolean(false) }
+  val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+  val barcodeScanner = remember {
+    BarcodeScanning.getClient(
+      BarcodeScannerOptions.Builder()
+        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+        .build()
+    )
+  }
 
-  LaunchedEffect(useFrontCamera, hasCameraPermission, cameraPreviewView) {
+  LaunchedEffect(useFrontCamera, hasCameraPermission, cameraPreviewView, barcodeScanner, analysisExecutor) {
     val activePreview = cameraPreviewView ?: return@LaunchedEffect
     if (!hasCameraPermission) return@LaunchedEffect
 
@@ -132,12 +148,50 @@ fun InAppCameraScanner(
         val preview = Preview.Builder().build().also {
           it.surfaceProvider = activePreview.surfaceProvider
         }
+        val imageAnalysis = ImageAnalysis.Builder()
+          .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+          .build()
+        imageAnalysis.setAnalyzer(analysisExecutor) { imageProxy ->
+          val mediaImage = imageProxy.image
+          if (mediaImage == null) {
+            imageProxy.close()
+            return@setAnalyzer
+          }
+
+          val inputImage = try {
+            InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+          } catch (exc: Exception) {
+            imageProxy.close()
+            Log.e(TAG, "Unable to prepare camera frame for QR scanning", exc)
+            return@setAnalyzer
+          }
+
+          barcodeScanner.process(inputImage)
+            .addOnSuccessListener(ContextCompat.getMainExecutor(context)) { barcodes ->
+              if (hasScanned.get()) return@addOnSuccessListener
+              val rawValue = barcodes.firstOrNull { it.format == Barcode.FORMAT_QR_CODE }?.rawValue
+                ?: return@addOnSuccessListener
+              val payment = parseUpiQrPayment(rawValue)
+              if (payment == null) {
+                scanError = "This QR code is not a valid UPI payment code."
+              } else if (hasScanned.compareAndSet(false, true)) {
+                scanError = null
+                onQrScanned(payment)
+              }
+            }
+            .addOnFailureListener(ContextCompat.getMainExecutor(context)) { exc ->
+              Log.e(TAG, "QR code scanning failed", exc)
+            }
+            .addOnCompleteListener {
+              imageProxy.close()
+            }
+        }
         val requestedSelector =
           if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
         val selector = if (provider.hasCamera(requestedSelector)) requestedSelector else CameraSelector.DEFAULT_BACK_CAMERA
         provider.unbindAll()
         cameraProvider = provider
-        camera = provider.bindToLifecycle(lifecycleOwner, selector, preview)
+        camera = provider.bindToLifecycle(lifecycleOwner, selector, preview, imageAnalysis)
         cameraInitializationFailed = false
       } catch (exc: Exception) {
         Log.e(TAG, "Camera binding error", exc)
@@ -148,6 +202,13 @@ fun InAppCameraScanner(
 
   DisposableEffect(cameraProvider) {
     onDispose { cameraProvider?.unbindAll() }
+  }
+
+  DisposableEffect(barcodeScanner, analysisExecutor) {
+    onDispose {
+      barcodeScanner.close()
+      analysisExecutor.shutdown()
+    }
   }
 
   // Animated laser scan line
@@ -364,6 +425,16 @@ fun InAppCameraScanner(
         fontSize = 13.sp,
         fontWeight = FontWeight.Medium
       )
+      scanError?.let {
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+          text = it,
+          color = Color(0xFFFCA5A5),
+          fontSize = 12.sp,
+          textAlign = TextAlign.Center,
+          modifier = Modifier.testTag("qr_scan_error")
+        )
+      }
       Spacer(modifier = Modifier.height(14.dp))
 
       // Instant Demo QR Scans for seamless verification
@@ -383,7 +454,8 @@ fun InAppCameraScanner(
             .weight(1f)
             .clip(RoundedCornerShape(12.dp))
             .clickable {
-              onQrScanned("tg://pay?pa=merchant@tg&pn=TG%20Demo%20Store&am=125.00", "TG Demo Store", 125.00)
+              parseUpiQrPayment("tg://pay?pa=merchant@tg&pn=TG%20Demo%20Store&am=125.00")
+                ?.let(onQrScanned)
             }
             .testTag("scan_demo_merchant_1"),
           color = Color(0xFF1E293B),
@@ -400,7 +472,8 @@ fun InAppCameraScanner(
             .weight(1f)
             .clip(RoundedCornerShape(12.dp))
             .clickable {
-              onQrScanned("tg://pay?pa=bistro@tg&pn=Artisan%20Cafe&am=18.50", "Artisan Cafe", 18.50)
+              parseUpiQrPayment("tg://pay?pa=bistro@tg&pn=Artisan%20Cafe&am=18.50")
+                ?.let(onQrScanned)
             }
             .testTag("scan_demo_merchant_2"),
           color = Color(0xFF1E293B),
@@ -417,7 +490,8 @@ fun InAppCameraScanner(
             .weight(1f)
             .clip(RoundedCornerShape(12.dp))
             .clickable {
-              onQrScanned("tg://pay?pa=hotel@tg&pn=Grand%20Hyatt%20Suites&am=850.00", "Grand Hyatt Suites", 850.00)
+              parseUpiQrPayment("tg://pay?pa=hotel@tg&pn=Grand%20Hyatt%20Suites&am=850.00")
+                ?.let(onQrScanned)
             }
             .testTag("scan_demo_merchant_3"),
           color = Color(0xFF1E293B),
