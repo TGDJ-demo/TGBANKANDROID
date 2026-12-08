@@ -25,5 +25,18 @@ jobs:
         env:
           TESTGRID_USER_TOKEN: ${{ secrets.TESTGRID_USER_TOKEN }}
           TESTGRID_HUB_URL: ${{ secrets.TESTGRID_HUB_URL }}
-          TESTGRID_DEVICE_ID: ${{18}}
+          - name: Provision TestGrid device
+  id: testgrid
+  run: |
+    DEVICE_ID="<command-to-return-current-testgrid-device-id>"
+    echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
+
+- name: Run Android Appium tests
+  env:
+    TESTGRID_DEVICE_ID: ${{ steps.testgrid.outputs.device_id }}
+  run: |
+    printf 'TESTGRID_DEVICE_ID=%s\n' "$TESTGRID_DEVICE_ID" \
+      > appium-tests/.env
+    mvn -f appium-tests/pom.xml test
+      
         run: mvn test
