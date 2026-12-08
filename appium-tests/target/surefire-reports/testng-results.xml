@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testng-results ignored="0" total="1" passed="0" failed="1" skipped="0">
+  <reporter-output>
+  </reporter-output>
+  <suite started-at="2026-12-08T14:20:58 IST" name="TGBank Appium suite" finished-at="2026-12-08T14:21:50 IST" duration-ms="51204">
+    <groups>
+    </groups>
+    <test started-at="2026-12-08T14:20:58 IST" name="UPI QR payment" finished-at="2026-12-08T14:21:50 IST" duration-ms="51204">
+      <class name="com.testgrid.bank.QrImagePaymentTest">
+        <test-method is-config="true" signature="setUp()[pri:0, instance:com.testgrid.bank.QrImagePaymentTest@441772e]" started-at="2026-12-08T14:20:58 IST" name="setUp" finished-at="2026-12-08T14:21:35 IST" duration-ms="36270" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="loginScanDummyQrAndCompleteSimulatedPayment()[pri:0, instance:com.testgrid.bank.QrImagePaymentTest@441772e]" started-at="2026-12-08T14:21:35 IST" name="loginScanDummyQrAndCompleteSimulatedPayment" finished-at="2026-12-08T14:21:49 IST" duration-ms="14185" status="FAIL">
+          <exception class="org.openqa.selenium.InvalidArgumentException">
+            <message>
+              <![CDATA[[0;31m 'ImageId' or 'DriveId' value is not present at tg:enableCameraInjection [0m
+Build info: version: '4.34.0', revision: '707dcb4246*'
+System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.2.1', java.version: '23.0.1'
+Driver info: io.appium.java_client.android.AndroidDriver
+Command: [321b6695-eeaf-4be2-a66a-dd2940682a1a, executeScript {script=tg:cameraInjection, args=[{ImageId=6b17c4f3d9b22}]}]
+Capabilities {appium:adbExecTimeout: 300000, appium:androidInstallTimeout: 180000, appium:appActivity: com.example.MainActivity, appium:appPackage: com.android.testgridbank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:databaseEnabled: false, appium:desired: {adbExecTimeout: 300000, androidInstallTimeout: 180000, appActivity: com.example.MainActivity, appPackage: com.android.testgridbank, autoGrantPermissions: true, automationName: UiAutomator2, deviceName: Galaxy S25, ignoreHiddenApiPolicyError: true, mjpegBilinearFiltering: true, mjpegServerPort: 39101, noReset: false, orientation: PORTRAIT, platformName: Android, platformVersion: 16, systemPort: 4101, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6..., udid: RFCY10J66WA, uiautomator2ServerInstallTimeout: 60000, uiautomator2ServerLaunchTimeout: 90000}, appium:deviceApiLevel: 36, appium:deviceManufacturer: samsung, appium:deviceModel: SM-S931U, appium:deviceName: RFCY10J66WA, appium:deviceScreenDensity: 480, appium:deviceScreenSize: 1080x2340, appium:deviceUDID: RFCY10J66WA, appium:ignoreHiddenApiPolicyError: true, appium:javascriptEnabled: true, appium:locationContextEnabled: false, appium:mjpegBilinearFiltering: true, appium:mjpegServerPort: 39101, appium:networkConnectionEnabled: true, appium:noReset: false, appium:orientation: PORTRAIT, appium:pixelRatio: 3, appium:platformVersion: 16, appium:statBarHeight: 91, appium:systemPort: 4101, appium:takesScreenshot: true, appium:udid: RFCY10J66WA, appium:uiautomator2ServerInstallTimeout: 60000, appium:uiautomator2ServerLaunchTimeout: 90000, appium:viewportRect: {height: 2249, left: 0, top: 91, width: 1080}, appium:warnings: {}, appium:webStorageEnabled: false, platformName: ANDROID, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6...}
+Session ID: 321b6695-eeaf-4be2-a66a-dd2940682a1a]]>
+            </message>
+            <full-stacktrace>
+              <![CDATA[org.openqa.selenium.InvalidArgumentException: [0;31m 'ImageId' or 'DriveId' value is not present at tg:enableCameraInjection [0m
+Build info: version: '4.34.0', revision: '707dcb4246*'
+System info: os.name: 'Mac OS X', os.arch: 'aarch64', os.version: '27.2.1', java.version: '23.0.1'
+Driver info: io.appium.java_client.android.AndroidDriver
+Command: [321b6695-eeaf-4be2-a66a-dd2940682a1a, executeScript {script=tg:cameraInjection, args=[{ImageId=6b17c4f3d9b22}]}]
+Capabilities {appium:adbExecTimeout: 300000, appium:androidInstallTimeout: 180000, appium:appActivity: com.example.MainActivity, appium:appPackage: com.android.testgridbank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:databaseEnabled: false, appium:desired: {adbExecTimeout: 300000, androidInstallTimeout: 180000, appActivity: com.example.MainActivity, appPackage: com.android.testgridbank, autoGrantPermissions: true, automationName: UiAutomator2, deviceName: Galaxy S25, ignoreHiddenApiPolicyError: true, mjpegBilinearFiltering: true, mjpegServerPort: 39101, noReset: false, orientation: PORTRAIT, platformName: Android, platformVersion: 16, systemPort: 4101, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6..., udid: RFCY10J66WA, uiautomator2ServerInstallTimeout: 60000, uiautomator2ServerLaunchTimeout: 90000}, appium:deviceApiLevel: 36, appium:deviceManufacturer: samsung, appium:deviceModel: SM-S931U, appium:deviceName: RFCY10J66WA, appium:deviceScreenDensity: 480, appium:deviceScreenSize: 1080x2340, appium:deviceUDID: RFCY10J66WA, appium:ignoreHiddenApiPolicyError: true, appium:javascriptEnabled: true, appium:locationContextEnabled: false, appium:mjpegBilinearFiltering: true, appium:mjpegServerPort: 39101, appium:networkConnectionEnabled: true, appium:noReset: false, appium:orientation: PORTRAIT, appium:pixelRatio: 3, appium:platformVersion: 16, appium:statBarHeight: 91, appium:systemPort: 4101, appium:takesScreenshot: true, appium:udid: RFCY10J66WA, appium:uiautomator2ServerInstallTimeout: 60000, appium:uiautomator2ServerLaunchTimeout: 90000, appium:viewportRect: {height: 2249, left: 0, top: 91, width: 1080}, appium:warnings: {}, appium:webStorageEnabled: false, platformName: ANDROID, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6...}
+Session ID: 321b6695-eeaf-4be2-a66a-dd2940682a1a
+at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:501)
+at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:485)
+at org.openqa.selenium.remote.ErrorCodec.decode(ErrorCodec.java:167)
+at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:138)
+at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:50)
+at org.openqa.selenium.remote.HttpCommandExecutor.execute(HttpCommandExecutor.java:215)
+at io.appium.java_client.remote.AppiumCommandExecutor.execute(AppiumCommandExecutor.java:244)
+at org.openqa.selenium.remote.RemoteWebDriver.execute(RemoteWebDriver.java:544)
+at org.openqa.selenium.remote.RemoteWebDriver.executeScript(RemoteWebDriver.java:475)
+at com.testgrid.bank.QrImagePaymentTest.lambda$loginScanDummyQrAndCompleteSimulatedPayment$1(QrImagePaymentTest.java:175)
+at com.testgrid.bank.QrImagePaymentTest.step(QrImagePaymentTest.java:247)
+at com.testgrid.bank.QrImagePaymentTest.loginScanDummyQrAndCompleteSimulatedPayment(QrImagePaymentTest.java:166)
+at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+at org.testng.internal.invokers.InvokeMethodRunnable.runOne(InvokeMethodRunnable.java:47)
+at org.testng.internal.invokers.InvokeMethodRunnable.call(InvokeMethodRunnable.java:76)
+at org.testng.internal.invokers.InvokeMethodRunnable.call(InvokeMethodRunnable.java:11)
+at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+at java.base/java.lang.Thread.run(Thread.java:1575)
+]]>
+            </full-stacktrace>
+          </exception> <!-- org.openqa.selenium.InvalidArgumentException -->
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- loginScanDummyQrAndCompleteSimulatedPayment -->
+        <test-method is-config="true" signature="tearDown()[pri:0, instance:com.testgrid.bank.QrImagePaymentTest@441772e]" started-at="2026-12-08T14:21:49 IST" name="tearDown" finished-at="2026-12-08T14:21:50 IST" duration-ms="733" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+      </class> <!-- com.testgrid.bank.QrImagePaymentTest -->
+    </test> <!-- UPI QR payment -->
+  </suite> <!-- TGBank Appium suite -->
+</testng-results>

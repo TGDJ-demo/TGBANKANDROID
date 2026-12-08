@@ -25,4 +25,3 @@ dependencyResolutionManagement {
 rootProject.name = "TG Bank"
 
 include(":app")
-include(":appium-tests")

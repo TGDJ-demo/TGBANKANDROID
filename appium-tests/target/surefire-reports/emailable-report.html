@@ -1,0 +1,39 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "https://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="https://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+<title>TestNG Report</title>
+<style type="text/css">table {margin-bottom:10px;border-collapse:collapse;empty-cells:show}th,td {border:1px solid #009;padding:.25em .5em}th {vertical-align:bottom}td {vertical-align:top}table a {font-weight:bold}.stripe td {background-color: #E6EBF9}.num {text-align:right}.passedodd td {background-color: #3F3}.passedeven td {background-color: #0A0}.skippedodd td {background-color: #DDD}.skippedeven td {background-color: #CCC}.failedodd td,.attn {background-color: #F33}.failedeven td,.stripe .attn {background-color: #D00}.stacktrace {white-space:pre;font-family:monospace}.totop {font-size:85%;text-align:center;border-bottom:2px solid #000}.invisible {display:none}</style>
+</head>
+<body>
+<table>
+<tr><th>Test</th><th># Passed</th><th># Skipped</th><th># Retried</th><th># Failed</th><th>Time (ms)</th><th>Included Groups</th><th>Excluded Groups</th></tr>
+<tr><th colspan="8">TGBank Appium suite</th></tr>
+<tr><td><a href="#t0">UPI QR payment</a></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num attn">1</td><td class="num">51,204</td><td></td><td></td></tr>
+</table>
+<table id='summary'><thead><tr><th>Class</th><th>Method</th><th>Start</th><th>Time (ms)</th></tr></thead><tbody><tr><th colspan="4">TGBank Appium suite</th></tr></tbody><tbody id="t0"><tr><th colspan="4">UPI QR payment &#8212; failed</th></tr><tr class="failedeven"><td rowspan="1">com.testgrid.bank.QrImagePaymentTest</td><td><a href="#m0">loginScanDummyQrAndCompleteSimulatedPayment</a></td><td rowspan="1">1796719895167</td><td rowspan="1">14185</td></tr></tbody>
+</table>
+<h2>UPI QR payment</h2><h3 id="m0">com.testgrid.bank.QrImagePaymentTest#loginScanDummyQrAndCompleteSimulatedPayment</h3><table class="result"><tr><th>Exception</th></tr><tr><td><div class="stacktrace">org.openqa.selenium.InvalidArgumentException: [0;31m &apos;ImageId&apos; or &apos;DriveId&apos; value is not present at tg:enableCameraInjection [0m
+Build info: version: &apos;4.34.0&apos;, revision: &apos;707dcb4246*&apos;
+System info: os.name: &apos;Mac OS X&apos;, os.arch: &apos;aarch64&apos;, os.version: &apos;27.2.1&apos;, java.version: &apos;23.0.1&apos;
+Driver info: io.appium.java_client.android.AndroidDriver
+Command: [321b6695-eeaf-4be2-a66a-dd2940682a1a, executeScript {script=tg:cameraInjection, args=[{ImageId=6b17c4f3d9b22}]}]
+Capabilities {appium:adbExecTimeout: 300000, appium:androidInstallTimeout: 180000, appium:appActivity: com.example.MainActivity, appium:appPackage: com.android.testgridbank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:databaseEnabled: false, appium:desired: {adbExecTimeout: 300000, androidInstallTimeout: 180000, appActivity: com.example.MainActivity, appPackage: com.android.testgridbank, autoGrantPermissions: true, automationName: UiAutomator2, deviceName: Galaxy S25, ignoreHiddenApiPolicyError: true, mjpegBilinearFiltering: true, mjpegServerPort: 39101, noReset: false, orientation: PORTRAIT, platformName: Android, platformVersion: 16, systemPort: 4101, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6..., udid: RFCY10J66WA, uiautomator2ServerInstallTimeout: 60000, uiautomator2ServerLaunchTimeout: 90000}, appium:deviceApiLevel: 36, appium:deviceManufacturer: samsung, appium:deviceModel: SM-S931U, appium:deviceName: RFCY10J66WA, appium:deviceScreenDensity: 480, appium:deviceScreenSize: 1080x2340, appium:deviceUDID: RFCY10J66WA, appium:ignoreHiddenApiPolicyError: true, appium:javascriptEnabled: true, appium:locationContextEnabled: false, appium:mjpegBilinearFiltering: true, appium:mjpegServerPort: 39101, appium:networkConnectionEnabled: true, appium:noReset: false, appium:orientation: PORTRAIT, appium:pixelRatio: 3, appium:platformVersion: 16, appium:statBarHeight: 91, appium:systemPort: 4101, appium:takesScreenshot: true, appium:udid: RFCY10J66WA, appium:uiautomator2ServerInstallTimeout: 60000, appium:uiautomator2ServerLaunchTimeout: 90000, appium:viewportRect: {height: 2249, left: 0, top: 91, width: 1080}, appium:warnings: {}, appium:webStorageEnabled: false, platformName: ANDROID, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6...}
+Session ID: 321b6695-eeaf-4be2-a66a-dd2940682a1a
+	at org.openqa.selenium.remote.ErrorCodec.decode(ErrorCodec.java:167)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:138)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:50)
+	at org.openqa.selenium.remote.HttpCommandExecutor.execute(HttpCommandExecutor.java:215)
+	at io.appium.java_client.remote.AppiumCommandExecutor.execute(AppiumCommandExecutor.java:244)
+	at org.openqa.selenium.remote.RemoteWebDriver.execute(RemoteWebDriver.java:544)
+	at org.openqa.selenium.remote.RemoteWebDriver.executeScript(RemoteWebDriver.java:475)
+	at com.testgrid.bank.QrImagePaymentTest.lambda$loginScanDummyQrAndCompleteSimulatedPayment$1(QrImagePaymentTest.java:175)
+	at com.testgrid.bank.QrImagePaymentTest.step(QrImagePaymentTest.java:247)
+	at com.testgrid.bank.QrImagePaymentTest.loginScanDummyQrAndCompleteSimulatedPayment(QrImagePaymentTest.java:166)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+... Removed 9 stack frames</div></td></tr></table><p class="totop"><a href="#summary">back to summary</a></p>
+</body>
+</html>
