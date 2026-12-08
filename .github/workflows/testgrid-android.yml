@@ -1,0 +1,27 @@
+name: Run Android Appium Tests on TestGrid
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  testgrid-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "maven"
+
+      - name: Run Appium tests on TestGrid QuantumGrid
+        env:
+          TG_USER_TOKEN: ${{ secrets.TG_USER_TOKEN }}
+          TG_HUB_URL: ${{ secrets.TG_HUB_URL }}
+        run: mvn test
