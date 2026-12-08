@@ -23,6 +23,6 @@ jobs:
       - name: Run Appium tests on TestGrid QuantumGrid
         working-directory: appium-tests
         env:
-          TG_USER_TOKEN: ${{ secrets.TG_USER_TOKEN }}
-          TG_HUB_URL: ${{ secrets.TG_HUB_URL }}
+          TESTGRID_USER_TOKEN: ${{ secrets.TG_USER_TOKEN }}
+          TESTGRID_HUB_URL: ${{ secrets.TG_HUB_URL }}
         run: mvn test
