@@ -25,4 +25,5 @@ jobs:
         env:
           TESTGRID_USER_TOKEN: ${{ secrets.TESTGRID_USER_TOKEN }}
           TESTGRID_HUB_URL: ${{ secrets.TESTGRID_HUB_URL }}
+          TESTGRID_DEVICE_ID: ${{18}}
         run: mvn test
