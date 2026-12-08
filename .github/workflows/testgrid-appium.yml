@@ -5,8 +5,7 @@ on:
     inputs:
       device_id:
         description: TestGrid device ID
-        required: false
-        default: "23"
+        required: true
       image_path:
         description: Optional repository-relative QR image path
         required: false
@@ -53,6 +52,11 @@ jobs:
       - name: Build debug APK
         run: bash ./gradlew :app:assembleDebug
 
+      - name: Write selected TestGrid device ID
+        run: printf 'TESTGRID_DEVICE_ID=%s\n' "$TESTGRID_DEVICE_ID" > appium-tests/.env
+        env:
+          TESTGRID_DEVICE_ID: ${{ inputs.device_id }}
+
       - name: Run one TestGrid scenario
         run: mvn -f appium-tests/pom.xml test
         env:
@@ -60,7 +64,6 @@ jobs:
           TESTGRID_SESSION_COOKIE: ${{ secrets.TESTGRID_SESSION_COOKIE }}
           TESTGRID_IMAGE_SESSION_COOKIE: ${{ secrets.TESTGRID_IMAGE_SESSION_COOKIE }}
           TESTGRID_IMAGE_ID: ${{ inputs.image_id }}
-          TESTGRID_DEVICE_ID: ${{ inputs.device_id || '23' }}
           TESTGRID_API_BASE_URL: https://cotesterdemo.testgrid.io
           TESTGRID_APK_PATH: app/build/outputs/apk/debug/app-debug.apk
           TESTGRID_IMAGE_PATH: ${{ inputs.image_path }}

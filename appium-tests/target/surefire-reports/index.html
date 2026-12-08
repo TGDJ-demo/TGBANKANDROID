@@ -25,7 +25,7 @@
       <span class="top-banner-title-font">Test results</span>
       <button id="button" class="button">Switch Retro Theme</button> <!-- button -->
       <br/>
-      <span class="top-banner-font-1">1 suite, 1 failed test</span>
+      <span class="top-banner-font-1">1 suite</span>
     </div> <!-- top-banner-root -->
     <div class="navigator-root">
       <div class="navigator-suite-header">
@@ -39,7 +39,7 @@
         <div class="rounded-window">
           <div class="suite-header light-rounded-window-top">
             <a href="#" panel-name="suite-TGBank_Appium_suite" class="navigator-link">
-              <span class="suite-name border-failed">TGBank Appium suite</span>
+              <span class="suite-name border-skipped">TGBank Appium suite</span>
             </a> <!-- navigator-link -->
           </div> <!-- suite-header light-rounded-window-top -->
           <div class="navigator-suite-content">
@@ -92,21 +92,21 @@
               <div class="suite-section-content">
                 <ul>
                   <li>
-                    <span class="method-stats">1 method, 1 failed,   </span>
+                    <span class="method-stats">1 method,  1 skipped,  </span>
                   </li>
                   <li>
-                    <span class="method-list-title failed">Failed methods</span>
-                    <span class="show-or-hide-methods failed">
-                      <a href="#" panel-name="suite-TGBank_Appium_suite" class="hide-methods failed suite-TGBank_Appium_suite"> (hide)</a> <!-- hide-methods failed suite-TGBank_Appium_suite -->
-                      <a href="#" panel-name="suite-TGBank_Appium_suite" class="show-methods failed suite-TGBank_Appium_suite"> (show)</a> <!-- show-methods failed suite-TGBank_Appium_suite -->
+                    <span class="method-list-title skipped">Skipped methods</span>
+                    <span class="show-or-hide-methods skipped">
+                      <a href="#" panel-name="suite-TGBank_Appium_suite" class="hide-methods skipped suite-TGBank_Appium_suite"> (hide)</a> <!-- hide-methods skipped suite-TGBank_Appium_suite -->
+                      <a href="#" panel-name="suite-TGBank_Appium_suite" class="show-methods skipped suite-TGBank_Appium_suite"> (show)</a> <!-- show-methods skipped suite-TGBank_Appium_suite -->
                     </span>
-                    <div class="method-list-content failed suite-TGBank_Appium_suite">
+                    <div class="method-list-content skipped suite-TGBank_Appium_suite">
                       <span>
-                        <img src="failed.png" width="3%"/>
+                        <img src="skipped.png" width="3%"/>
                         <a href="#" panel-name="suite-TGBank_Appium_suite" title="com.testgrid.bank.QrImagePaymentTest" class="method navigator-link" hash-for-method="loginScanDummyQrAndCompleteSimulatedPayment">loginScanDummyQrAndCompleteSimulatedPayment</a> <!-- method navigator-link -->
                       </span>
                       <br/>
-                    </div> <!-- method-list-content failed suite-TGBank_Appium_suite -->
+                    </div> <!-- method-list-content skipped suite-TGBank_Appium_suite -->
                   </li>
                 </ul>
               </div> <!-- suite-section-content -->
@@ -118,9 +118,9 @@
     <div class="wrapper">
       <div class="main-panel-root">
         <div panel-name="suite-TGBank_Appium_suite" class="panel TGBank_Appium_suite">
-          <div class="suite-TGBank_Appium_suite-class-failed">
+          <div class="suite-TGBank_Appium_suite-class-skipped">
             <div class="main-panel-header rounded-window-top">
-              <img src="failed.png"/>
+              <img src="skipped.png"/>
               <span class="class-name">com.testgrid.bank.QrImagePaymentTest</span>
             </div> <!-- main-panel-header rounded-window-top -->
             <div class="main-panel-content rounded-window-bottom">
@@ -129,33 +129,15 @@
                   <a name="loginScanDummyQrAndCompleteSimulatedPayment">
                   </a> <!-- loginScanDummyQrAndCompleteSimulatedPayment -->
                   <span class="method-name">loginScanDummyQrAndCompleteSimulatedPayment</span>
-                  <div class="stack-trace">org.openqa.selenium.InvalidArgumentException: [0;31m &apos;ImageId&apos; or &apos;DriveId&apos; value is not present at tg:enableCameraInjection [0m
-Build info: version: &apos;4.34.0&apos;, revision: &apos;707dcb4246*&apos;
-System info: os.name: &apos;Mac OS X&apos;, os.arch: &apos;aarch64&apos;, os.version: &apos;27.2.1&apos;, java.version: &apos;23.0.1&apos;
-Driver info: io.appium.java_client.android.AndroidDriver
-Command: [321b6695-eeaf-4be2-a66a-dd2940682a1a, executeScript {script=tg:cameraInjection, args=[{ImageId=6b17c4f3d9b22}]}]
-Capabilities {appium:adbExecTimeout: 300000, appium:androidInstallTimeout: 180000, appium:appActivity: com.example.MainActivity, appium:appPackage: com.android.testgridbank, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:databaseEnabled: false, appium:desired: {adbExecTimeout: 300000, androidInstallTimeout: 180000, appActivity: com.example.MainActivity, appPackage: com.android.testgridbank, autoGrantPermissions: true, automationName: UiAutomator2, deviceName: Galaxy S25, ignoreHiddenApiPolicyError: true, mjpegBilinearFiltering: true, mjpegServerPort: 39101, noReset: false, orientation: PORTRAIT, platformName: Android, platformVersion: 16, systemPort: 4101, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6..., udid: RFCY10J66WA, uiautomator2ServerInstallTimeout: 60000, uiautomator2ServerLaunchTimeout: 90000}, appium:deviceApiLevel: 36, appium:deviceManufacturer: samsung, appium:deviceModel: SM-S931U, appium:deviceName: RFCY10J66WA, appium:deviceScreenDensity: 480, appium:deviceScreenSize: 1080x2340, appium:deviceUDID: RFCY10J66WA, appium:ignoreHiddenApiPolicyError: true, appium:javascriptEnabled: true, appium:locationContextEnabled: false, appium:mjpegBilinearFiltering: true, appium:mjpegServerPort: 39101, appium:networkConnectionEnabled: true, appium:noReset: false, appium:orientation: PORTRAIT, appium:pixelRatio: 3, appium:platformVersion: 16, appium:statBarHeight: 91, appium:systemPort: 4101, appium:takesScreenshot: true, appium:udid: RFCY10J66WA, appium:uiautomator2ServerInstallTimeout: 60000, appium:uiautomator2ServerLaunchTimeout: 90000, appium:viewportRect: {height: 2249, left: 0, top: 91, width: 1080}, appium:warnings: {}, appium:webStorageEnabled: false, platformName: ANDROID, tg:device_id: 23, tg:enableCameraInjection: true, tg:name: damanjeet singh, tg:projectName: TGBank, tg:quantumgrid: true, tg:testName: UPI QR payment, tg:userId: 6, tg:userToken: feaqudk4l3erjvpt8um2pl6dyv6...}
-Session ID: 321b6695-eeaf-4be2-a66a-dd2940682a1a
-	at org.openqa.selenium.remote.ErrorCodec.decode(ErrorCodec.java:167)
-	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:138)
-	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:50)
-	at org.openqa.selenium.remote.HttpCommandExecutor.execute(HttpCommandExecutor.java:215)
-	at io.appium.java_client.remote.AppiumCommandExecutor.execute(AppiumCommandExecutor.java:244)
-	at org.openqa.selenium.remote.RemoteWebDriver.execute(RemoteWebDriver.java:544)
-	at org.openqa.selenium.remote.RemoteWebDriver.executeScript(RemoteWebDriver.java:475)
-	at com.testgrid.bank.QrImagePaymentTest.lambda$loginScanDummyQrAndCompleteSimulatedPayment$1(QrImagePaymentTest.java:175)
-	at com.testgrid.bank.QrImagePaymentTest.step(QrImagePaymentTest.java:247)
-	at com.testgrid.bank.QrImagePaymentTest.loginScanDummyQrAndCompleteSimulatedPayment(QrImagePaymentTest.java:166)
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
-	at java.base/java.lang.Thread.run(Thread.java:1575)
-... Removed 9 stack frames
+                  <div class="stack-trace">java.lang.IllegalStateException: TestGrid assigned device ID 18 instead of the pinned TESTGRID_DEVICE_ID 24. Check the device ID in appium-tests/.env and TestGrid account access.
+	at com.testgrid.bank.QrImagePaymentTest.setUp(QrImagePaymentTest.java:166)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1597)
+... Removed 33 stack frames
 </div> <!-- stack-trace -->
                 </div> <!-- method-content -->
               </div> <!-- method -->
             </div> <!-- main-panel-content rounded-window-bottom -->
-          </div> <!-- suite-TGBank_Appium_suite-class-failed -->
+          </div> <!-- suite-TGBank_Appium_suite-class-skipped -->
         </div> <!-- panel TGBank_Appium_suite -->
         <div panel-name="test-xml-TGBank_Appium_suite" class="panel">
           <div class="main-panel-header rounded-window-top">
@@ -212,12 +194,12 @@ data.addRows(1);
 data.setCell(0, 0, 0)
 data.setCell(0, 1, 'loginScanDummyQrAndCompleteSimulatedPayment')
 data.setCell(0, 2, 'com.testgrid.bank.QrImagePaymentTest')
-data.setCell(0, 3, 14185);
+data.setCell(0, 3, 1);
 window.suiteTableData['TGBank_Appium_suite']= { tableData: data, tableDiv: 'times-div-TGBank_Appium_suite'}
 return data;
 }
               </script>
-              <span class="suite-total-time">Total running time: 14 seconds</span>
+              <span class="suite-total-time">Total running time: 1 ms</span>
               <div id="times-div-TGBank_Appium_suite">
               </div> <!-- times-div-TGBank_Appium_suite -->
             </div> <!-- times-div -->
@@ -245,18 +227,14 @@ return data;
             <div class="chronological-class">
               <div class="chronological-class-name">com.testgrid.bank.QrImagePaymentTest</div> <!-- chronological-class-name -->
               <div class="configuration-method before">
+                <img src="failed.png">
+                </img>
                 <span class="method-name">setUp</span>
                 <span class="method-start">0 ms</span>
               </div> <!-- configuration-method before -->
-              <div class="test-method">
-                <img src="failed.png">
-                </img>
-                <span class="method-name">loginScanDummyQrAndCompleteSimulatedPayment</span>
-                <span class="method-start">36271 ms</span>
-              </div> <!-- test-method -->
               <div class="configuration-method after">
                 <span class="method-name">tearDown</span>
-                <span class="method-start">50461 ms</span>
+                <span class="method-start">28406 ms</span>
               </div> <!-- configuration-method after -->
           </div> <!-- main-panel-content rounded-window-bottom -->
         </div> <!-- panel -->

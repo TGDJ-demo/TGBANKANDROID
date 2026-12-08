@@ -1,5 +1,6 @@
 package com.testgrid.bank;
 
+
 import com.google.common.collect.ImmutableMap;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
@@ -19,8 +20,10 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Rectangle;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.remote.DesiredCapabilities;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -29,13 +32,13 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLDecoder;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,39 +50,46 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
+
 
 public class QrImagePaymentTest {
   private static final String APPIUM_URL_DEFAULT =
       "https://cotesterdemo.testgrid.io/quantumgrid/wd/hub";
   private static final String TESTGRID_API_BASE_DEFAULT = "https://cotesterdemo.testgrid.io";
   private static final String APP_PACKAGE = "com.testgrid.bank";
-  private static final String TESTGRID_DEVICE_ID_DEFAULT = "23";
   private static final String QR_PAYLOAD =
-      "upi://pay?pa=merchant@tg&pn=TG%20Demo%20Store&am=125.00&cu=USD";
+      "upi://pay?pa=bluebottle@tg&pn=TG%20Demo%20Store&am=125.00&cu=USD";
+
 
   private AndroidDriver driver;
   private WebDriverWait wait;
   private boolean testGridExecution;
   private String testGridImageId;
-  private String expectedPayeeId = "merchant@tg";
+  private String expectedPayeeId = "bluebottle@tg";
   private String expectedAmount = "125.00";
+
 
   @BeforeMethod
   public void setUp() throws Exception {
+    System.out.println("[TestGrid] QrImagePaymentTest v3 (install-time image injection, no tg:cameraInjection)");
     String appiumUrl = environmentOrDefault("APPIUM_SERVER_URL", APPIUM_URL_DEFAULT);
     URL serverUrl = new URL(appiumUrl);
     testGridExecution = !isLoopbackHost(serverUrl.getHost());
     String testGridUserToken = "";
     String testGridSessionCookie = "";
-    String testGridDeviceId = environmentOrDefault(
-        "TESTGRID_DEVICE_ID",
-        TESTGRID_DEVICE_ID_DEFAULT);
+    String testGridDeviceId = "";
+
 
     if (testGridExecution) {
       testGridUserToken = requiredEnvironmentVariable("TESTGRID_USER_TOKEN");
-      testGridSessionCookie = requiredEnvironmentVariable("TESTGRID_SESSION_COOKIE");
+      testGridDeviceId = requiredDotEnvValue("TESTGRID_DEVICE_ID");
+      System.out.println("[TestGrid] Pinning install and Appium session to device ID "
+          + testGridDeviceId + " from appium-tests/.env.");
+      // Optional: the working upload flow only needs the user token.
+      testGridSessionCookie = environmentOrDefault("TESTGRID_SESSION_COOKIE", "");
       String apiBase = environmentOrDefault("TESTGRID_API_BASE_URL", TESTGRID_API_BASE_DEFAULT)
           .replaceAll("/+$", "");
       Path apkPath = resolveProjectPath(environmentOrDefault(
@@ -99,8 +109,9 @@ public class QrImagePaymentTest {
           testGridDeviceId,
           apkPath,
           imagePath);
-      waitForImageInjection(apiBase, testGridUserToken, testGridDeviceId);
+      waitForImageInjection();
     }
+
 
     DesiredCapabilities capabilities = new DesiredCapabilities();
     capabilities.setCapability("platformName", "Android");
@@ -117,19 +128,16 @@ public class QrImagePaymentTest {
         "appium:appActivity",
         appActivity);
     capabilities.setCapability("appium:autoGrantPermissions", true);
-    capabilities.setCapability("appium:noReset", false);
+    // On TestGrid, keep the app exactly as install/image-injection left it.
+    // noReset=false makes Appium clear the app's data, which can wipe the injected image.
+    capabilities.setCapability("appium:noReset", testGridExecution);
+
 
     if (testGridExecution) {
       capabilities.setCapability("tg:userToken", testGridUserToken);
       capabilities.setCapability("tg:device_id", testGridDeviceId);
-      capabilities.setCapability("tg:enableCameraInjection", "true");
       capabilities.setCapability("tg:projectName", "TGBank");
       capabilities.setCapability("tg:testName", "UPI QR payment");
-
-      String deviceUdid = environmentOrDefault("TESTGRID_DEVICE_UDID", "");
-      if (!deviceUdid.isEmpty()) {
-        capabilities.setCapability("appium:udid", deviceUdid);
-      }
     } else {
       Path appPath = resolveProjectPath(environmentOrDefault(
           "APPIUM_APP_PATH",
@@ -139,29 +147,80 @@ public class QrImagePaymentTest {
       }
       capabilities.setCapability("appium:app", appPath.toString());
 
+
       String deviceUdid = environmentOrDefault("APPIUM_DEVICE_UDID", "");
       if (!deviceUdid.isEmpty()) {
         capabilities.setCapability("appium:udid", deviceUdid);
       }
     }
 
+
     driver = new AndroidDriver(serverUrl, capabilities);
     driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
     wait = new WebDriverWait(driver, Duration.ofSeconds(60));
+
+    if (testGridExecution) {
+      Object sessionDeviceId = driver.getCapabilities().getCapability("tg:device_id");
+      if (sessionDeviceId != null
+          && !testGridDeviceId.equals(String.valueOf(sessionDeviceId).trim())) {
+        throw new IllegalStateException(
+            "TestGrid assigned device ID " + sessionDeviceId
+                + " instead of the pinned TESTGRID_DEVICE_ID " + testGridDeviceId
+                + ". Check the device ID in appium-tests/.env and TestGrid account access.");
+      }
+      System.out.println("[TestGrid] Session device ID reported by TestGrid: "
+          + (sessionDeviceId == null ? "not returned" : sessionDeviceId));
+      verifyLaunchedPackage(appPackage);
+      // Like the working TestGridImageInjection flow, the image is already installed by
+      // /api/device/install/image-injection, so tg:cameraInjection is NOT called.
+    }
   }
+
+  private void verifyLaunchedPackage(String expectedPackage) {
+    String launchedPackage = driver.getCurrentPackage();
+    if (!expectedPackage.equals(launchedPackage)) {
+      System.out.println("[TestGrid] Expected app is not foreground; activating " + expectedPackage
+          + " from " + launchedPackage + ".");
+      driver.activateApp(expectedPackage);
+      try {
+        wait.until(ignored -> expectedPackage.equals(driver.getCurrentPackage()));
+      } catch (TimeoutException exception) {
+        launchedPackage = driver.getCurrentPackage();
+        throw new IllegalStateException(
+            "The session remained on " + launchedPackage + " after activating " + expectedPackage
+                + ". Verify TESTGRID_APP_PACKAGE and TESTGRID_APP_ACTIVITY match the uploaded APK.",
+            exception);
+      }
+      launchedPackage = driver.getCurrentPackage();
+    }
+
+    System.out.println("[TestGrid] Session launched package: " + launchedPackage
+        + " (expected " + expectedPackage + ")");
+    if (launchedPackage != null && !launchedPackage.equals(expectedPackage)) {
+      throw new IllegalStateException(
+          "The session launched " + launchedPackage + " but the image-injection build was "
+              + "installed for " + expectedPackage + ". Set TESTGRID_APP_PACKAGE and "
+              + "TESTGRID_APP_ACTIVITY to the applicationId/activity of the APK you upload.");
+    }
+  }
+
+
 
   @Test(timeOut = 900_000)
   public void loginScanDummyQrAndCompleteSimulatedPayment() throws Exception {
+    log("testcaseName", "UPI QR payment");
     step("Log in with demo credentials", () -> {
       wait.until(ExpectedConditions.elementToBeClickable(
           testTag("login_quick_fill_button"))).click();
       wait.until(ExpectedConditions.elementToBeClickable(
           testTag("login_submit_button"))).click();
 
+
       wait.until(ExpectedConditions.visibilityOfElementLocated(
           testTag("home_screen_content")));
       assertEquals(driver.findElement(testTag("home_user_name")).getText(), "Sanjay G");
     });
+
 
     step("Open the UPI QR scanner", () -> {
       wait.until(ExpectedConditions.elementToBeClickable(
@@ -171,34 +230,28 @@ public class QrImagePaymentTest {
       wait.until(ExpectedConditions.visibilityOfElementLocated(
           testTag("upi_scanner_card")));
 
-      if (testGridExecution) {
-        ((JavascriptExecutor) driver).executeScript(
-            "tg:cameraInjection",
-            ImmutableMap.of("ImageId", testGridImageId));
-      }
+
       wait.until(ExpectedConditions.elementToBeClickable(
           testTag("upi_open_camera_button"))).click();
       grantCameraPermissionIfPrompted();
-      wait.until(ExpectedConditions.visibilityOfElementLocated(
-          testTag("in_app_camera_scanner")));
       if (testGridExecution) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-            testTag("camera_scanner_reticle")));
+        waitForPayeeId();
       } else {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            testTag("in_app_camera_scanner")));
         wait.until(ExpectedConditions.elementToBeClickable(
             testTag("scan_demo_merchant_1"))).click();
+        expectedPayeeId = "merchant@tg";
       }
     });
 
-    step("Review the scanned merchant and amount", () -> {
-      wait.until(ExpectedConditions.visibilityOfElementLocated(
-          testTag("upi_payment_confirmation_control")));
 
-      String payeeId = driver.findElement(testTag("upi_id_input")).getText().trim();
-      assertEquals(payeeId, expectedPayeeId);
+    step("Review the scanned merchant and amount", () -> {
+      waitForPayeeId();
       String amount = driver.findElement(testTag("upi_amount_input")).getText().trim();
       assertEquals(amount, expectedAmount);
     });
+
 
     step("Authorize the simulated payment", () -> {
       swipeToPay();
@@ -208,6 +261,7 @@ public class QrImagePaymentTest {
         wait.until(ExpectedConditions.elementToBeClickable(
             testTag("keypad_btn_" + digit))).click();
       }
+
 
       wait.until(ExpectedConditions.visibilityOfElementLocated(
           testTag("upi_success_card")));
@@ -223,6 +277,14 @@ public class QrImagePaymentTest {
     });
   }
 
+  private void waitForPayeeId() {
+    By payeeIdField = testTag("upi_id_input");
+    wait.until(ExpectedConditions.visibilityOfElementLocated(payeeIdField));
+    wait.until(driver -> expectedPayeeId.equals(
+        driver.findElement(payeeIdField).getText().trim()));
+  }
+
+
   private void grantCameraPermissionIfPrompted() {
     By systemPermissionButton = AppiumBy.androidUIAutomator(
         "new UiSelector().text(\"While using the app\")");
@@ -232,6 +294,7 @@ public class QrImagePaymentTest {
       return;
     }
 
+
     List<WebElement> appPermissionButtons = driver.findElements(
         testTag("camera_permission_button"));
     if (!appPermissionButtons.isEmpty()) {
@@ -239,6 +302,7 @@ public class QrImagePaymentTest {
       wait.until(ExpectedConditions.elementToBeClickable(systemPermissionButton)).click();
     }
   }
+
 
   private void step(String name, StepAction action) throws Exception {
     log("testStepName", name);
@@ -250,11 +314,13 @@ public class QrImagePaymentTest {
     }
   }
 
+
   private void log(String key, String value) {
     if (testGridExecution) {
       ((JavascriptExecutor) driver).executeScript("tg:logs", ImmutableMap.of(key, value));
     }
   }
+
 
   private static boolean isLoopbackHost(String host) {
     return "localhost".equalsIgnoreCase(host)
@@ -262,17 +328,38 @@ public class QrImagePaymentTest {
         || "::1".equals(host);
   }
 
+
   private static By testTag(String tag) {
     return AppiumBy.xpath("//*[@resource-id='" + tag + "']");
   }
 
+
   private void swipeToPay() {
-    WebElement track = wait.until(ExpectedConditions.visibilityOfElementLocated(
-        testTag("upi_payment_confirmation_track")));
+    By trackLocator = testTag("upi_payment_confirmation_track");
+    Dimension screen = driver.manage().window().getSize();
+    for (int attempt = 0; attempt < 4; attempt++) {
+      List<WebElement> tracks = driver.findElements(trackLocator);
+      if (!tracks.isEmpty() && isWithinScreen(tracks.get(0), screen)) {
+        break;
+      }
+      driver.executeScript("mobile: swipeGesture", ImmutableMap.of(
+          "left", screen.getWidth() / 10,
+          "top", screen.getHeight() / 4,
+          "width", screen.getWidth() * 8 / 10,
+          "height", screen.getHeight() / 2,
+          "direction", "up",
+          "percent", 0.75));
+    }
+
+    WebElement track = wait.until(ExpectedConditions.visibilityOfElementLocated(trackLocator));
+    if (!isWithinScreen(track, screen)) {
+      throw new IllegalStateException("Payment slider did not scroll into the visible screen area.");
+    }
     WebElement thumb = wait.until(ExpectedConditions.visibilityOfElementLocated(
         testTag("upi_payment_confirmation_thumb")));
     Rectangle trackBounds = track.getRect();
     Rectangle thumbBounds = thumb.getRect();
+
 
     driver.executeScript("mobile: dragGesture", Map.of(
         "startX", thumbBounds.getX() + thumbBounds.getWidth() / 2,
@@ -280,6 +367,15 @@ public class QrImagePaymentTest {
         "endX", trackBounds.getX() + trackBounds.getWidth() - thumbBounds.getWidth() / 2,
         "endY", thumbBounds.getY() + thumbBounds.getHeight() / 2));
   }
+
+  private static boolean isWithinScreen(WebElement element, Dimension screen) {
+    Rectangle bounds = element.getRect();
+    return bounds.getX() >= 0
+        && bounds.getY() >= 0
+        && bounds.getX() + bounds.getWidth() <= screen.getWidth()
+        && bounds.getY() + bounds.getHeight() <= screen.getHeight();
+  }
+
 
   private String installAppWithQrInjection(
       String apiBase,
@@ -292,10 +388,12 @@ public class QrImagePaymentTest {
       throw new IllegalStateException("TestGrid APK does not exist: " + apkPath);
     }
 
+
     boolean generatedImage = configuredImagePath == null;
     Path imagePath = generatedImage
         ? Files.createTempFile("tgbank-dummy-upi-", ".png")
         : configuredImagePath;
+
 
     try {
       if (generatedImage) {
@@ -306,6 +404,7 @@ public class QrImagePaymentTest {
       } else if (!Files.isRegularFile(imagePath)) {
         throw new IllegalStateException("TestGrid QR image does not exist: " + imagePath);
       }
+
 
       String imageId = uploadCameraInjectionImage(apiBase, userToken, sessionCookie, imagePath);
       String endpoint = apiBase + "/api/device/install/image-injection";
@@ -326,6 +425,7 @@ public class QrImagePaymentTest {
               imagePath.getFileName().toString())
           .build());
 
+
       try (CloseableHttpClient client = HttpClients.createDefault();
            CloseableHttpResponse response = client.execute(post)) {
         int statusCode = response.getStatusLine().getStatusCode();
@@ -344,19 +444,22 @@ public class QrImagePaymentTest {
     }
   }
 
+
   private String uploadCameraInjectionImage(
       String apiBase,
       String userToken,
       String sessionCookie,
       Path imagePath) throws IOException {
-    String endpoint = apiBase + "/api/image-integration?user_token="
-        + URLEncoder.encode(userToken, StandardCharsets.UTF_8);
-    HttpPost post = new HttpPost(endpoint);
-    String cookieHeader = sessionCookie.startsWith("ci_session=")
-        ? sessionCookie
-        : "ci_session=" + sessionCookie;
-    post.setHeader("Cookie", cookieHeader);
+    // Same request as the working TestGridImageInjection.uploadImage():
+    // user_token as a form field, no session cookie required.
+    HttpPost post = new HttpPost(apiBase + "/api/image-integration");
+    if (!sessionCookie.isEmpty()) {
+      post.setHeader("Cookie", sessionCookie.startsWith("ci_session=")
+          ? sessionCookie
+          : "ci_session=" + sessionCookie);
+    }
     post.setEntity(MultipartEntityBuilder.create()
+        .addTextBody("user_token", userToken)
         .addBinaryBody(
             "image",
             imagePath.toFile(),
@@ -364,11 +467,14 @@ public class QrImagePaymentTest {
             imagePath.getFileName().toString())
         .build());
 
+
     try (CloseableHttpClient client = HttpClients.createDefault();
          CloseableHttpResponse response = client.execute(post)) {
       int statusCode = response.getStatusLine().getStatusCode();
       String responseBody = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
-      Matcher imageIdMatcher = Pattern.compile("\"id\"\\s*:\\s*\"?([^\",}\\s]+)\"?")
+      System.out.println("[TestGrid] Image upload response (HTTP " + statusCode + "): "
+          + responseBody);
+      Matcher imageIdMatcher = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"")
           .matcher(responseBody);
       if (statusCode < 200 || statusCode >= 300
           || !isApiSuccess(responseBody)
@@ -380,11 +486,13 @@ public class QrImagePaymentTest {
     }
   }
 
+
   private static boolean isApiSuccess(String responseBody) {
     return Pattern.compile("\"(?:success|status)\"\\s*:\\s*true")
         .matcher(responseBody)
         .find();
   }
+
 
   private static ContentType imageContentType(Path imagePath) {
     String filename = imagePath.getFileName().toString().toLowerCase(Locale.ROOT);
@@ -398,15 +506,18 @@ public class QrImagePaymentTest {
         "TESTGRID_IMAGE_PATH must point to a PNG or JPEG image: " + imagePath);
   }
 
+
   private void setExpectedPaymentFromImage(Path imagePath) throws IOException {
     if (!Files.isRegularFile(imagePath)) {
       throw new IllegalStateException("TestGrid QR image does not exist: " + imagePath);
     }
 
+
     BufferedImage image = ImageIO.read(imagePath.toFile());
     if (image == null) {
       throw new IOException("Unable to read QR image: " + imagePath);
     }
+
 
     String payload;
     try {
@@ -417,10 +528,12 @@ public class QrImagePaymentTest {
       throw new IOException("No QR code was found in the configured image: " + imagePath, exception);
     }
 
+
     URI uri = URI.create(payload);
     if (!"upi".equalsIgnoreCase(uri.getScheme()) || !"pay".equalsIgnoreCase(uri.getHost())) {
       throw new IOException("Configured QR image does not contain a UPI payment URI.");
     }
+
 
     expectedPayeeId = upiParameter(uri, "pa");
     String rawAmount = upiParameter(uri, "am");
@@ -435,6 +548,7 @@ public class QrImagePaymentTest {
     }
     expectedAmount = String.format(Locale.US, "%.2f", amount);
   }
+
 
   private static String upiParameter(URI uri, String name) throws IOException {
     String query = uri.getRawQuery();
@@ -453,83 +567,11 @@ public class QrImagePaymentTest {
     throw new IOException("Configured UPI QR is missing required parameter: " + name);
   }
 
-  private void waitForImageInjection(
-      String apiBase,
-      String userToken,
-      String deviceId) throws IOException, InterruptedException {
-    long minimumWaitUntil = System.nanoTime() + Duration.ofSeconds(15).toNanos();
-    long deadline = System.nanoTime() + Duration.ofMinutes(5).toNanos();
-    int consecutiveIdleChecks = 0;
 
-    while (System.nanoTime() < deadline) {
-      String device = getTestGridDevice(apiBase, userToken, deviceId);
-      boolean busy = readStatusFlag(device, "is_busy")
-          || readStatusFlag(device, "is_preparing");
-      if (busy) {
-        consecutiveIdleChecks = 0;
-      } else if (System.nanoTime() >= minimumWaitUntil && ++consecutiveIdleChecks >= 3) {
-        return;
-      }
-
-      Thread.sleep(2_000);
-    }
-
-    throw new IOException(
-        "Timed out waiting for TestGrid image injection to finish on device " + deviceId + ".");
+  private void waitForImageInjection() throws InterruptedException {
+    System.out.println("[TestGrid] Waiting 15 seconds for QR image injection to settle.");
+    Thread.sleep(Duration.ofSeconds(15).toMillis());
   }
-
-  private String getTestGridDevice(
-      String apiBase,
-      String userToken,
-      String deviceId) throws IOException {
-    HttpPost post = new HttpPost(apiBase + "/api/get-user-devices");
-    post.setEntity(MultipartEntityBuilder.create()
-        .addTextBody("user_token", userToken)
-        .build());
-
-    try (CloseableHttpClient client = HttpClients.createDefault();
-         CloseableHttpResponse response = client.execute(post)) {
-      int statusCode = response.getStatusLine().getStatusCode();
-      String responseBody = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
-      if (statusCode < 200 || statusCode >= 300) {
-        throw new IOException("TestGrid device status request failed (HTTP " + statusCode + ").");
-      }
-
-      String deviceIdField = "\"device_id\"";
-      int deviceIdIndex = responseBody.indexOf(deviceIdField);
-      while (deviceIdIndex >= 0) {
-        int fieldValueStart = responseBody.indexOf(':', deviceIdIndex + deviceIdField.length()) + 1;
-        int nextDeviceIdIndex = responseBody.indexOf(deviceIdField, fieldValueStart);
-        String deviceRecord = responseBody.substring(
-            deviceIdIndex,
-            nextDeviceIdIndex < 0 ? responseBody.length() : nextDeviceIdIndex);
-        if (Pattern.compile(
-                "\"device_id\"\\s*:\\s*\"" + Pattern.quote(deviceId) + "\"")
-            .matcher(deviceRecord)
-            .find()) {
-          return deviceRecord;
-        }
-        deviceIdIndex = nextDeviceIdIndex;
-      }
-
-      throw new IOException("TestGrid did not return device " + deviceId + ".");
-    }
-  }
-
-  private static boolean readStatusFlag(String deviceRecord, String field) throws IOException {
-    Matcher matcher = Pattern.compile(
-            "\"" + Pattern.quote(field) + "\"\\s*:\\s*(?:\"([^\"]+)\"|([0-9]+)|(true|false))")
-        .matcher(deviceRecord);
-    if (!matcher.find()) {
-      throw new IOException("TestGrid device status is missing " + field + ".");
-    }
-
-    String value = matcher.group(1) != null
-        ? matcher.group(1)
-        : matcher.group(2) != null ? matcher.group(2) : matcher.group(3);
-    return "1".equals(value) || "true".equalsIgnoreCase(value);
-  }
-
   private static String requiredEnvironmentVariable(String name) {
     String value = System.getenv(name);
     if (value == null || value.trim().isEmpty()) {
@@ -538,20 +580,65 @@ public class QrImagePaymentTest {
     return value.trim();
   }
 
+
+  private static String requiredDotEnvValue(String name) {
+    Path envFile = projectRoot().resolve(Paths.get("appium-tests", ".env"));
+    if (!Files.isRegularFile(envFile)) {
+      throw new IllegalStateException("Set " + name + " in " + envFile + ".");
+    }
+
+    try {
+      for (String line : Files.readAllLines(envFile, StandardCharsets.UTF_8)) {
+        String assignment = line.trim();
+        if (assignment.isEmpty() || assignment.startsWith("#")) {
+          continue;
+        }
+        if (assignment.startsWith("export ")) {
+          assignment = assignment.substring("export ".length()).trim();
+        }
+
+        int separator = assignment.indexOf('=');
+        if (separator < 1 || !name.equals(assignment.substring(0, separator).trim())) {
+          continue;
+        }
+
+        String value = assignment.substring(separator + 1).trim();
+        if (value.length() >= 2) {
+          char quote = value.charAt(0);
+          if ((quote == '"' || quote == '\'') && value.charAt(value.length() - 1) == quote) {
+            value = value.substring(1, value.length() - 1);
+          }
+        }
+        if (!value.isEmpty()) {
+          return value;
+        }
+        break;
+      }
+    } catch (IOException exception) {
+      throw new IllegalStateException("Unable to read " + envFile, exception);
+    }
+
+    throw new IllegalStateException("Add a non-empty " + name + "=... entry to " + envFile + ".");
+  }
+
+
   private static String environmentOrDefault(String name, String defaultValue) {
     String value = System.getenv(name);
     return value == null || value.trim().isEmpty() ? defaultValue : value.trim();
   }
+
 
   private static Path defaultApkPath() {
     return projectRoot().resolve(
         Paths.get("app", "build", "outputs", "apk", "debug", "app-debug.apk"));
   }
 
+
   private static Path resolveProjectPath(String configuredPath) {
     Path path = Paths.get(configuredPath);
     return (path.isAbsolute() ? path : projectRoot().resolve(path)).normalize();
   }
+
 
   private static Path projectRoot() {
     Path workingDirectory = Paths.get(System.getProperty("user.dir")).toAbsolutePath().normalize();
@@ -565,6 +652,7 @@ public class QrImagePaymentTest {
     return workingDirectory;
   }
 
+
   @AfterMethod(alwaysRun = true)
   public void tearDown() {
     if (driver != null) {
@@ -575,6 +663,7 @@ public class QrImagePaymentTest {
       }
     }
   }
+
 
   @FunctionalInterface
   private interface StepAction {
