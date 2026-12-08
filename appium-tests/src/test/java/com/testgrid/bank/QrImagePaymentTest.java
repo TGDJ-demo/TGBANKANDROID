@@ -81,6 +81,9 @@ public class QrImagePaymentTest {
     String testGridUserToken = "";
     String testGridSessionCookie = "";
     String testGridDeviceId = "";
+    String testGridDeviceUdid = "";
+    String apiBase = environmentOrDefault("TESTGRID_API_BASE_URL", TESTGRID_API_BASE_DEFAULT)
+        .replaceAll("/+$", "");
 
 
     if (testGridExecution) {
@@ -88,10 +91,14 @@ public class QrImagePaymentTest {
       testGridDeviceId = requiredDotEnvValue("TESTGRID_DEVICE_ID");
       System.out.println("[TestGrid] Pinning install and Appium session to device ID "
           + testGridDeviceId + " from appium-tests/.env.");
+      TestGridDeviceDetails deviceDetails = getTestGridDeviceDetails(
+          apiBase, testGridUserToken, testGridDeviceId);
+      serverUrl = new URL(deviceDetails.appiumUrl);
+      testGridDeviceUdid = deviceDetails.udid;
+      System.out.println("[TestGrid] Using the device-specific Appium endpoint for device "
+          + testGridDeviceId + ".");
       // Optional: the working upload flow only needs the user token.
       testGridSessionCookie = environmentOrDefault("TESTGRID_SESSION_COOKIE", "");
-      String apiBase = environmentOrDefault("TESTGRID_API_BASE_URL", TESTGRID_API_BASE_DEFAULT)
-          .replaceAll("/+$", "");
       Path apkPath = resolveProjectPath(environmentOrDefault(
           "TESTGRID_APK_PATH",
           defaultApkPath().toString()));
@@ -138,6 +145,9 @@ public class QrImagePaymentTest {
       capabilities.setCapability("tg:device_id", testGridDeviceId);
       capabilities.setCapability("tg:projectName", "TGBank");
       capabilities.setCapability("tg:testName", "UPI QR payment");
+      if (!testGridDeviceUdid.isEmpty()) {
+        capabilities.setCapability("appium:udid", testGridDeviceUdid);
+      }
     } else {
       Path appPath = resolveProjectPath(environmentOrDefault(
           "APPIUM_APP_PATH",
@@ -207,74 +217,93 @@ public class QrImagePaymentTest {
 
 
   @Test(timeOut = 900_000)
-  public void loginScanDummyQrAndCompleteSimulatedPayment() throws Exception {
+  public void loginScanDummyQrAndCompleteSimulatedPayment() throws Throwable {
     log("testcaseName", "UPI QR payment");
-    step("Log in with demo credentials", () -> {
-      wait.until(ExpectedConditions.elementToBeClickable(
-          testTag("login_quick_fill_button"))).click();
-      wait.until(ExpectedConditions.elementToBeClickable(
-          testTag("login_submit_button"))).click();
+    try {
+      step("Log in with demo credentials", () -> {
+        wait.until(ExpectedConditions.elementToBeClickable(
+            testTag("login_quick_fill_button"))).click();
+        wait.until(ExpectedConditions.elementToBeClickable(
+            testTag("login_submit_button"))).click();
 
 
-      wait.until(ExpectedConditions.visibilityOfElementLocated(
-          testTag("home_screen_content")));
-      assertEquals(driver.findElement(testTag("home_user_name")).getText(), "Sanjay G");
-    });
-
-
-    step("Open the UPI QR scanner", () -> {
-      wait.until(ExpectedConditions.elementToBeClickable(
-          testTag("nav_payments"))).click();
-      wait.until(ExpectedConditions.elementToBeClickable(
-          testTag("upi_scan_pay_tab"))).click();
-      wait.until(ExpectedConditions.visibilityOfElementLocated(
-          testTag("upi_scanner_card")));
-
-
-      wait.until(ExpectedConditions.elementToBeClickable(
-          testTag("upi_open_camera_button"))).click();
-      grantCameraPermissionIfPrompted();
-      if (testGridExecution) {
-        waitForPayeeId();
-      } else {
         wait.until(ExpectedConditions.visibilityOfElementLocated(
-            testTag("in_app_camera_scanner")));
+            testTag("home_screen_content")));
+        assertEquals(driver.findElement(testTag("home_user_name")).getText(), "Sanjay G");
+      });
+
+
+      step("Open the UPI QR scanner", () -> {
         wait.until(ExpectedConditions.elementToBeClickable(
-            testTag("scan_demo_merchant_1"))).click();
-        expectedPayeeId = "merchant@tg";
-      }
-    });
-
-
-    step("Review the scanned merchant and amount", () -> {
-      waitForPayeeId();
-      String amount = driver.findElement(testTag("upi_amount_input")).getText().trim();
-      assertEquals(amount, expectedAmount);
-    });
-
-
-    step("Authorize the simulated payment", () -> {
-      swipeToPay();
-      wait.until(ExpectedConditions.visibilityOfElementLocated(
-          testTag("payment_security_dialog")));
-      for (String digit : new String[] {"1", "2", "3", "4"}) {
+            testTag("nav_payments"))).click();
         wait.until(ExpectedConditions.elementToBeClickable(
-            testTag("keypad_btn_" + digit))).click();
+            testTag("upi_scan_pay_tab"))).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            testTag("upi_scanner_card")));
+
+
+        wait.until(ExpectedConditions.elementToBeClickable(
+            testTag("upi_open_camera_button"))).click();
+        grantCameraPermissionIfPrompted();
+        if (testGridExecution) {
+          waitForPayeeId();
+        } else {
+          wait.until(ExpectedConditions.visibilityOfElementLocated(
+              testTag("in_app_camera_scanner")));
+          wait.until(ExpectedConditions.elementToBeClickable(
+              testTag("scan_demo_merchant_1"))).click();
+          expectedPayeeId = "merchant@tg";
+        }
+      });
+
+
+      step("Review the scanned merchant and amount", () -> {
+        waitForPayeeId();
+        String amount = driver.findElement(testTag("upi_amount_input")).getText().trim();
+        assertEquals(amount, expectedAmount);
+      });
+
+
+      step("Authorize the simulated payment", () -> {
+        swipeToPay();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            testTag("payment_security_dialog")));
+        for (String digit : new String[] {"1", "2", "3", "4"}) {
+          wait.until(ExpectedConditions.elementToBeClickable(
+              testTag("keypad_btn_" + digit))).click();
+        }
+
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            testTag("upi_success_card")));
+        assertEquals(
+            driver.findElement(testTag("upi_success_title")).getText(),
+            "Payment Successful");
+        assertEquals(
+            driver.findElement(testTag("upi_success_status")).getText(),
+            "Completed (Simulated)");
+        assertFalse(
+            driver.findElement(testTag("upi_success_tx_id")).getText().trim().isEmpty(),
+            "The receipt should include a transaction ID.");
+      });
+    } catch (Throwable failure) {
+      try {
+        reportTestGridResult("failed", "UPI QR payment failed; see the Appium error log.");
+      } catch (RuntimeException reportingFailure) {
+        failure.addSuppressed(reportingFailure);
       }
+      throw failure;
+    }
 
+    reportTestGridResult("passed", "UPI QR payment completed and receipt was verified.");
+  }
 
-      wait.until(ExpectedConditions.visibilityOfElementLocated(
-          testTag("upi_success_card")));
-      assertEquals(
-          driver.findElement(testTag("upi_success_title")).getText(),
-          "Payment Successful");
-      assertEquals(
-          driver.findElement(testTag("upi_success_status")).getText(),
-          "Completed (Simulated)");
-      assertFalse(
-          driver.findElement(testTag("upi_success_tx_id")).getText().trim().isEmpty(),
-          "The receipt should include a transaction ID.");
-    });
+  private void reportTestGridResult(String status, String reason) {
+    if (testGridExecution) {
+      ((JavascriptExecutor) driver).executeScript(
+          "tg:action",
+          "{\"status\":\"" + status + "\",\"case\":\"" + reason + "\"}");
+    }
   }
 
   private void waitForPayeeId() {
@@ -483,6 +512,57 @@ public class QrImagePaymentTest {
             "TestGrid camera image upload failed (HTTP " + statusCode + "): " + responseBody);
       }
       return imageIdMatcher.group(1);
+    }
+  }
+
+  private TestGridDeviceDetails getTestGridDeviceDetails(
+      String apiBase,
+      String userToken,
+      String deviceId) throws IOException {
+    HttpPost post = new HttpPost(apiBase + "/devicecloud/api/GetAppiumCapabilities");
+    post.setEntity(MultipartEntityBuilder.create()
+        .addTextBody("user_token", userToken)
+        .addTextBody("device_id", deviceId)
+        .build());
+
+    try (CloseableHttpClient client = HttpClients.createDefault();
+         CloseableHttpResponse response = client.execute(post)) {
+      int statusCode = response.getStatusLine().getStatusCode();
+      String responseBody = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+      String responseDeviceId = jsonStringField(responseBody, "device_id");
+      String appiumUrl = jsonStringField(responseBody, "appiumURL", "appium_url");
+      String udid = jsonStringField(responseBody, "udid", "UDID");
+      if (statusCode < 200 || statusCode >= 300
+          || responseDeviceId == null
+          || !deviceId.equals(responseDeviceId)
+          || appiumUrl == null
+          || udid == null) {
+        throw new IOException("Could not resolve TestGrid Appium details for device " + deviceId
+            + " (HTTP " + statusCode + "). Response: " + responseBody);
+      }
+      return new TestGridDeviceDetails(appiumUrl, udid);
+    }
+  }
+
+  private static String jsonStringField(String json, String... fieldNames) {
+    for (String fieldName : fieldNames) {
+      Matcher matcher = Pattern.compile(
+              "\"" + Pattern.quote(fieldName) + "\"\\s*:\\s*\"([^\"]+)\"")
+          .matcher(json);
+      if (matcher.find()) {
+        return matcher.group(1).replace("\\/", "/");
+      }
+    }
+    return null;
+  }
+
+  private static final class TestGridDeviceDetails {
+    private final String appiumUrl;
+    private final String udid;
+
+    private TestGridDeviceDetails(String appiumUrl, String udid) {
+      this.appiumUrl = appiumUrl;
+      this.udid = udid;
     }
   }
 
