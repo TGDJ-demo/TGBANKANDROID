@@ -2,41 +2,43 @@ name: Run Android Appium Tests on TestGrid
 
 on:
   workflow_dispatch:
+    inputs:
+      device_id:
+        description: TestGrid device ID
+        required: true
+        default: "18"
   push:
-    branches: [ "main" ]
+    branches: ["main"]
+
+permissions:
+  contents: read
 
 jobs:
   testgrid-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "17"
-          cache: "maven"
-          
-      - name: Run Appium tests on TestGrid QuantumGrid
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: appium-tests/pom.xml
+
+      - name: Set TestGrid device ID
+        env:
+          DEVICE_ID: ${{ inputs.device_id || '18' }}
+        run: |
+          printf 'TESTGRID_DEVICE_ID=%s\n' "$DEVICE_ID" > appium-tests/.env
+
+      - name: Run Android Appium tests
         working-directory: appium-tests
         env:
           TESTGRID_USER_TOKEN: ${{ secrets.TESTGRID_USER_TOKEN }}
-          TESTGRID_HUB_URL: ${{ secrets.TESTGRID_HUB_URL }}
-          - name: Provision TestGrid device
-  id: testgrid
-  run: |
-    DEVICE_ID="<command-to-return-current-testgrid-device-id>"
-    echo "device_id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
-
-- name: Run Android Appium tests
-  env:
-    TESTGRID_DEVICE_ID: ${{ steps.testgrid.outputs.device_id }}
-  run: |
-    printf 'TESTGRID_DEVICE_ID=%s\n' "$TESTGRID_DEVICE_ID" \
-      > appium-tests/.env
-    mvn -f appium-tests/pom.xml test
-      
+          TESTGRID_API_BASE_URL: https://cotesterdemo.testgrid.io
         run: mvn test
