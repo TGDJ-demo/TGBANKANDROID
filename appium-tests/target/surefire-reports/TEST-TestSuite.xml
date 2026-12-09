@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="TestSuite" time="94.694" tests="1" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="23"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/test-classes:/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/classes:/Users/testgrid/.m2/repository/io/appium/java-client/9.5.0/java-client-9.5.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-remote-driver/4.34.0/selenium-remote-driver-4.34.0.jar:/Users/testgrid/.m2/repository/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-api/1.51.0/opentelemetry-api-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-context/1.51.0/opentelemetry-context-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-exporter-logging/1.51.0/opentelemetry-exporter-logging-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-common/1.51.0/opentelemetry-sdk-common-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure-spi/1.51.0/opentelemetry-sdk-extension-autoconfigure-spi-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure/1.51.0/opentelemetry-sdk-extension-autoconfigure-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-trace/1.51.0/opentelemetry-sdk-trace-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk/1.51.0/opentelemetry-sdk-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-metrics/1.51.0/opentelemetry-sdk-metrics-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-logs/1.51.0/opentelemetry-sdk-logs-1.51.0.jar:/Users/testgrid/.m2/repository/net/bytebuddy/byte-buddy/1.17.6/byte-buddy-1.17.6.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-http/4.34.0/selenium-http-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-json/4.34.0/selenium-json-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-manager/4.34.0/selenium-manager-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-os/4.34.0/selenium-os-4.34.0.jar:/Users/testgrid/.m2/repository/org/apache/commons/commons-exec/1.5.0/commons-exec-1.5.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-support/4.34.0/selenium-support-4.34.0.jar:/Users/testgrid/.m2/repository/com/google/code/gson/gson/2.13.1/gson-2.13.1.jar:/Users/testgrid/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/Users/testgrid/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-api/4.34.0/selenium-api-4.34.0.jar:/Users/testgrid/.m2/repository/org/testng/testng/7.11.0/testng-7.11.0.jar:/Users/testgrid/.m2/repository/org/jcommander/jcommander/1.83/jcommander-1.83.jar:/Users/testgrid/.m2/repository/org/webjars/jquery/3.7.1/jquery-3.7.1.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/Users/testgrid/.m2/repository/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/Users/testgrid/.m2/repository/commons-codec/commons-codec/1.11/commons-codec-1.11.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpmime/4.5.14/httpmime-4.5.14.jar:/Users/testgrid/.m2/repository/com/google/zxing/core/3.5.3/core-3.5.3.jar:/Users/testgrid/.m2/repository/com/google/zxing/javase/3.5.3/javase-3.5.3.jar:/Users/testgrid/.m2/repository/com/beust/jcommander/1.82/jcommander-1.82.jar:/Users/testgrid/.m2/repository/com/github/jai-imageio/jai-imageio-core/1.4.0/jai-imageio-core-1.4.0.jar:/Users/testgrid/.m2/repository/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.jar:/Users/testgrid/.m2/repository/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/Users/testgrid/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/Users/testgrid/.m2/repository/com/google/errorprone/error_prone_annotations/2.36.0/error_prone_annotations-2.36.0.jar:/Users/testgrid/.m2/repository/com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar:"/>
+    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://java.oracle.com/"/>
+    <property name="user.timezone" value="Asia/Kolkata"/>
+    <property name="os.name" value="Mac OS X"/>
+    <property name="java.vm.specification.version" value="23"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="US"/>
+    <property name="sun.boot.library.path" value="/Library/Java/JavaVirtualMachines/jdk-23.jdk/Contents/Home/lib"/>
+    <property name="sun.java.command" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire/surefirebooter-20261209002806441_3.jar /Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire 2026-12-09T00-28-06_415-jvmRun1 surefire-20261209002806441_1tmp surefire_0-20261209002806441_2tmp"/>
+    <property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/test-classes:/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/classes:/Users/testgrid/.m2/repository/io/appium/java-client/9.5.0/java-client-9.5.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-remote-driver/4.34.0/selenium-remote-driver-4.34.0.jar:/Users/testgrid/.m2/repository/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-api/1.51.0/opentelemetry-api-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-context/1.51.0/opentelemetry-context-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-exporter-logging/1.51.0/opentelemetry-exporter-logging-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-common/1.51.0/opentelemetry-sdk-common-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure-spi/1.51.0/opentelemetry-sdk-extension-autoconfigure-spi-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure/1.51.0/opentelemetry-sdk-extension-autoconfigure-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-trace/1.51.0/opentelemetry-sdk-trace-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk/1.51.0/opentelemetry-sdk-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-metrics/1.51.0/opentelemetry-sdk-metrics-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-logs/1.51.0/opentelemetry-sdk-logs-1.51.0.jar:/Users/testgrid/.m2/repository/net/bytebuddy/byte-buddy/1.17.6/byte-buddy-1.17.6.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-http/4.34.0/selenium-http-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-json/4.34.0/selenium-json-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-manager/4.34.0/selenium-manager-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-os/4.34.0/selenium-os-4.34.0.jar:/Users/testgrid/.m2/repository/org/apache/commons/commons-exec/1.5.0/commons-exec-1.5.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-support/4.34.0/selenium-support-4.34.0.jar:/Users/testgrid/.m2/repository/com/google/code/gson/gson/2.13.1/gson-2.13.1.jar:/Users/testgrid/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/Users/testgrid/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-api/4.34.0/selenium-api-4.34.0.jar:/Users/testgrid/.m2/repository/org/testng/testng/7.11.0/testng-7.11.0.jar:/Users/testgrid/.m2/repository/org/jcommander/jcommander/1.83/jcommander-1.83.jar:/Users/testgrid/.m2/repository/org/webjars/jquery/3.7.1/jquery-3.7.1.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/Users/testgrid/.m2/repository/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/Users/testgrid/.m2/repository/commons-codec/commons-codec/1.11/commons-codec-1.11.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpmime/4.5.14/httpmime-4.5.14.jar:/Users/testgrid/.m2/repository/com/google/zxing/core/3.5.3/core-3.5.3.jar:/Users/testgrid/.m2/repository/com/google/zxing/javase/3.5.3/javase-3.5.3.jar:/Users/testgrid/.m2/repository/com/beust/jcommander/1.82/jcommander-1.82.jar:/Users/testgrid/.m2/repository/com/github/jai-imageio/jai-imageio-core/1.4.0/jai-imageio-core-1.4.0.jar:/Users/testgrid/.m2/repository/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.jar:/Users/testgrid/.m2/repository/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/Users/testgrid/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/Users/testgrid/.m2/repository/com/google/errorprone/error_prone_annotations/2.36.0/error_prone_annotations-2.36.0.jar:/Users/testgrid/.m2/repository/com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar:"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/Users/testgrid"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2024-10-15"/>
+    <property name="java.home" value="/Library/Java/JavaVirtualMachines/jdk-23.jdk/Contents/Home"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests"/>
+    <property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="apple.awt.application.name" value="ForkedBooter"/>
+    <property name="surefire.real.class.path" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire/surefirebooter-20261209002806441_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
+    <property name="java.runtime.version" value="23.0.1+11-39"/>
+    <property name="user.name" value="testgrid"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="27.2.1"/>
+    <property name="java.runtime.name" value="Java(TM) SE Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="localRepository" value="/Users/testgrid/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="/var/folders/wn/l3bc2qvx05j1150b0p2fc6nw0000gn/T/"/>
+    <property name="java.version" value="23.0.1"/>
+    <property name="user.dir" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests"/>
+    <property name="os.arch" value="aarch64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/Users/testgrid/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.version" value="23.0.1+11-39"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeBig"/>
+    <property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
+    <property name="java.class.version" value="67.0"/>
+  </properties>
+  <testcase name="loginScanDummyQrAndCompleteSimulatedPayment" classname="com.testgrid.bank.QrImagePaymentTest" time="63.649">
+    <system-out><![CDATA[[TestGrid] QrImagePaymentTest v3 (install-time image injection, no tg:cameraInjection)
+[TestGrid] Pinning install and Appium session to device ID 24 from appium-tests/.env.
+[TestGrid] Using the device-specific Appium endpoint for device 24.
+[TestGrid] Image upload response (HTTP 200): 
+        {"success":true,"id":"6b1853406ff28"}
+[TestGrid] Waiting 15 seconds for QR image injection to settle.
+[TestGrid] Session device ID reported by TestGrid: 24
+[TestGrid] Expected app is not foreground; activating com.android.testgridbank from com.google.android.apps.nexuslauncher.
+[TestGrid] Session launched package: com.android.testgridbank (expected com.android.testgridbank)
+]]></system-out>
+    <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+Dec 09, 2026 12:28:07 AM org.apache.http.client.protocol.ResponseProcessCookies processCookies
+WARNING: Invalid cookie header: "Set-Cookie: _testgrid=0b90353f96a0c624640c7021df6dba37; expires=Wed, 08 Dec 2027 18:58:07 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Wed, 08 Dec 2027 18:58:07 GMT
+Dec 09, 2026 12:28:08 AM org.apache.http.client.protocol.ResponseProcessCookies processCookies
+WARNING: Invalid cookie header: "Set-Cookie: _testgrid=687997e272660fcd58e884b96a59049a; expires=Wed, 08 Dec 2027 18:58:08 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Wed, 08 Dec 2027 18:58:08 GMT
+Dec 09, 2026 12:28:15 AM org.apache.http.client.protocol.ResponseProcessCookies processCookies
+WARNING: Invalid cookie header: "Set-Cookie: _testgrid=548929cb3bae41c3f1b7c52ed8eadb34; expires=Wed, 08 Dec 2027 18:58:14 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Wed, 08 Dec 2027 18:58:14 GMT
+]]></system-err>
+  </testcase>
+</testsuite>
