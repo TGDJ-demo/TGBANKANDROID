@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="TestSuite" time="94.694" tests="1" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="TestSuite" time="101.299" tests="1" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="23"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -13,7 +13,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="US"/>
     <property name="sun.boot.library.path" value="/Library/Java/JavaVirtualMachines/jdk-23.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire/surefirebooter-20261209002806441_3.jar /Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire 2026-12-09T00-28-06_415-jvmRun1 surefire-20261209002806441_1tmp surefire_0-20261209002806441_2tmp"/>
+    <property name="sun.java.command" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire/surefirebooter-20261209165043718_3.jar /Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire 2026-12-09T16-50-43_691-jvmRun1 surefire-20261209165043718_1tmp surefire_0-20261209165043718_2tmp"/>
     <property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/test-classes:/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/classes:/Users/testgrid/.m2/repository/io/appium/java-client/9.5.0/java-client-9.5.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-remote-driver/4.34.0/selenium-remote-driver-4.34.0.jar:/Users/testgrid/.m2/repository/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-api/1.51.0/opentelemetry-api-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-context/1.51.0/opentelemetry-context-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-exporter-logging/1.51.0/opentelemetry-exporter-logging-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-common/1.51.0/opentelemetry-sdk-common-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure-spi/1.51.0/opentelemetry-sdk-extension-autoconfigure-spi-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-extension-autoconfigure/1.51.0/opentelemetry-sdk-extension-autoconfigure-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-trace/1.51.0/opentelemetry-sdk-trace-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk/1.51.0/opentelemetry-sdk-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-metrics/1.51.0/opentelemetry-sdk-metrics-1.51.0.jar:/Users/testgrid/.m2/repository/io/opentelemetry/opentelemetry-sdk-logs/1.51.0/opentelemetry-sdk-logs-1.51.0.jar:/Users/testgrid/.m2/repository/net/bytebuddy/byte-buddy/1.17.6/byte-buddy-1.17.6.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-http/4.34.0/selenium-http-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-json/4.34.0/selenium-json-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-manager/4.34.0/selenium-manager-4.34.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-os/4.34.0/selenium-os-4.34.0.jar:/Users/testgrid/.m2/repository/org/apache/commons/commons-exec/1.5.0/commons-exec-1.5.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-support/4.34.0/selenium-support-4.34.0.jar:/Users/testgrid/.m2/repository/com/google/code/gson/gson/2.13.1/gson-2.13.1.jar:/Users/testgrid/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/Users/testgrid/.m2/repository/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/Users/testgrid/.m2/repository/org/seleniumhq/selenium/selenium-api/4.34.0/selenium-api-4.34.0.jar:/Users/testgrid/.m2/repository/org/testng/testng/7.11.0/testng-7.11.0.jar:/Users/testgrid/.m2/repository/org/jcommander/jcommander/1.83/jcommander-1.83.jar:/Users/testgrid/.m2/repository/org/webjars/jquery/3.7.1/jquery-3.7.1.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/Users/testgrid/.m2/repository/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/Users/testgrid/.m2/repository/commons-codec/commons-codec/1.11/commons-codec-1.11.jar:/Users/testgrid/.m2/repository/org/apache/httpcomponents/httpmime/4.5.14/httpmime-4.5.14.jar:/Users/testgrid/.m2/repository/com/google/zxing/core/3.5.3/core-3.5.3.jar:/Users/testgrid/.m2/repository/com/google/zxing/javase/3.5.3/javase-3.5.3.jar:/Users/testgrid/.m2/repository/com/beust/jcommander/1.82/jcommander-1.82.jar:/Users/testgrid/.m2/repository/com/github/jai-imageio/jai-imageio-core/1.4.0/jai-imageio-core-1.4.0.jar:/Users/testgrid/.m2/repository/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.jar:/Users/testgrid/.m2/repository/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/Users/testgrid/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/Users/testgrid/.m2/repository/com/google/errorprone/error_prone_annotations/2.36.0/error_prone_annotations-2.36.0.jar:/Users/testgrid/.m2/repository/com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar:"/>
@@ -30,7 +30,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire/surefirebooter-20261209002806441_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/testgrid/AndroidStudioProjects/TGBANKANDROID/appium-tests/target/surefire/surefirebooter-20261209165043718_3.jar"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.runtime.version" value="23.0.1+11-39"/>
@@ -58,12 +58,12 @@
     <property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
     <property name="java.class.version" value="67.0"/>
   </properties>
-  <testcase name="loginScanDummyQrAndCompleteSimulatedPayment" classname="com.testgrid.bank.QrImagePaymentTest" time="63.649">
+  <testcase name="loginScanDummyQrAndCompleteSimulatedPayment" classname="com.testgrid.bank.QrImagePaymentTest" time="67.358">
     <system-out><![CDATA[[TestGrid] QrImagePaymentTest v3 (install-time image injection, no tg:cameraInjection)
 [TestGrid] Pinning install and Appium session to device ID 24 from appium-tests/.env.
 [TestGrid] Using the device-specific Appium endpoint for device 24.
 [TestGrid] Image upload response (HTTP 200): 
-        {"success":true,"id":"6b1853406ff28"}
+        {"success":true,"id":"6b19398ded66e"}
 [TestGrid] Waiting 15 seconds for QR image injection to settle.
 [TestGrid] Session device ID reported by TestGrid: 24
 [TestGrid] Expected app is not foreground; activating com.android.testgridbank from com.google.android.apps.nexuslauncher.
@@ -72,12 +72,12 @@
     <system-err><![CDATA[SLF4J(W): No SLF4J providers were found.
 SLF4J(W): Defaulting to no-operation (NOP) logger implementation
 SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-Dec 09, 2026 12:28:07 AM org.apache.http.client.protocol.ResponseProcessCookies processCookies
-WARNING: Invalid cookie header: "Set-Cookie: _testgrid=0b90353f96a0c624640c7021df6dba37; expires=Wed, 08 Dec 2027 18:58:07 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Wed, 08 Dec 2027 18:58:07 GMT
-Dec 09, 2026 12:28:08 AM org.apache.http.client.protocol.ResponseProcessCookies processCookies
-WARNING: Invalid cookie header: "Set-Cookie: _testgrid=687997e272660fcd58e884b96a59049a; expires=Wed, 08 Dec 2027 18:58:08 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Wed, 08 Dec 2027 18:58:08 GMT
-Dec 09, 2026 12:28:15 AM org.apache.http.client.protocol.ResponseProcessCookies processCookies
-WARNING: Invalid cookie header: "Set-Cookie: _testgrid=548929cb3bae41c3f1b7c52ed8eadb34; expires=Wed, 08 Dec 2027 18:58:14 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Wed, 08 Dec 2027 18:58:14 GMT
+Dec 09, 2026 4:50:45 PM org.apache.http.client.protocol.ResponseProcessCookies processCookies
+WARNING: Invalid cookie header: "Set-Cookie: _testgrid=061c336edce585bdfd2f5bc9f473d189; expires=Thu, 09 Dec 2027 11:20:44 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Thu, 09 Dec 2027 11:20:44 GMT
+Dec 09, 2026 4:50:46 PM org.apache.http.client.protocol.ResponseProcessCookies processCookies
+WARNING: Invalid cookie header: "Set-Cookie: _testgrid=8f566197517f63f7fc653492dc5f5a9e; expires=Thu, 09 Dec 2027 11:20:45 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Thu, 09 Dec 2027 11:20:45 GMT
+Dec 09, 2026 4:50:52 PM org.apache.http.client.protocol.ResponseProcessCookies processCookies
+WARNING: Invalid cookie header: "Set-Cookie: _testgrid=1bdfe12a1b9b045be69ecbe8ef5cf8cd; expires=Thu, 09 Dec 2027 11:20:52 GMT; Max-Age=31536000; path=/; domain=.testgrid.io; secure; HttpOnly; SameSite=None". Invalid 'expires' attribute: Thu, 09 Dec 2027 11:20:52 GMT
 ]]></system-err>
   </testcase>
 </testsuite>
