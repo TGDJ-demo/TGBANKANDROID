@@ -16,7 +16,7 @@ Optional:
 
 - `TESTGRID_API_BASE_URL` defaults to `https://cotesterdemo.testgrid.io`.
 - `APPIUM_SERVER_URL` is used for local Appium runs; set it to a loopback URL such as `http://127.0.0.1:4723`.
-- `TESTGRID_APK_PATH` defaults to the repository's `app/build/outputs/apk/debug/app-debug.apk`, whether Maven is run from the repository root or `appium-tests`.
+- `TESTGRID_APK_PATH` defaults to the repository's `app/build/outputs/apk/debug/tgbank.apk`, whether Maven is run from the repository root or `appium-tests`.
 - `TESTGRID_APP_PACKAGE` and `TESTGRID_APP_ACTIVITY` optionally override the APK package and launcher activity for TestGrid. Defaults match the repository debug APK.
 - `TESTGRID_IMAGE_PATH` optionally points to a PNG or JPEG UPI QR image. If omitted, the test generates the dummy payment QR automatically. For a supplied image, the test reads its payee ID and amount from the QR and checks those values in the payment screen.
 
