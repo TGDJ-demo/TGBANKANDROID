@@ -7,6 +7,10 @@ on:
         description: TestGrid device ID
         required: true
         default: "18"
+      apk_path:
+        description: APK path in the repository
+        required: true
+        default: "app/build/outputs/apk/debug/tgbank.apk"
   push:
     branches: ["main"]
 
@@ -41,4 +45,5 @@ jobs:
         env:
           TESTGRID_USER_TOKEN: ${{ secrets.TESTGRID_USER_TOKEN }}
           TESTGRID_API_BASE_URL: https://cotesterdemo.testgrid.io
+          TESTGRID_APK_PATH: ${{ github.workspace }}/${{ inputs.apk_path || 'app/build/outputs/apk/debug/tgbank.apk' }}
         run: mvn clean test
